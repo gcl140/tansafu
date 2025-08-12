@@ -1,0 +1,14 @@
+{% extends "yuzzaz/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ title }}</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+    <a href="{{ previous_url }}" class="btn btn-secondary mt-3">Previous</a>
+    <a href="{{ next_url }}" class="btn btn-secondary mt-3">Next</a>
+</div>
+{% endblock %}

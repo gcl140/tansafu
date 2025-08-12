@@ -1,0 +1,492 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Tansafu{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<style>
+    .dashboard-container {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .welcome-section {
+        background: linear-gradient(135deg, var(--tansaf-blue) 0%, #4a90e2 100%);
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    [data-bs-theme="dark"] .welcome-section {
+        background: linear-gradient(135deg, var(--tansaf-light-blue) 0%, #2d5a8e 100%);
+    }
+
+    .welcome-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: translate(150px, -150px);
+    }
+
+    .welcome-section h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+
+    .welcome-section p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0;
+        position: relative;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 1.5rem;
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        border-color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .stat-card:hover {
+        border-color: var(--tansaf-light-blue);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-info h3 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin: 0;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .stat-info h3 {
+        color: var(--tansaf-light-blue);
+    }
+
+    .stat-info p {
+        margin: 0;
+        color: var(--body-color);
+        opacity: 0.7;
+    }
+
+    .main-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+    }
+
+    .calendar-section {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid var(--card-border);
+        min-height: 600px;
+    }
+
+    .side-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .feature-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 1.5rem;
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        border-color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .feature-card:hover {
+        border-color: var(--tansaf-light-blue);
+    }
+
+    .feature-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .feature-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .feature-content {
+        margin-bottom: 1rem;
+    }
+
+    .feature-action {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn {
+        border-radius: 10px;
+        padding: 0.75rem 1.25rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: var(--tansaf-blue);
+        border-color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .btn-primary {
+        background: var(--tansaf-light-blue);
+        border-color: var(--tansaf-light-blue);
+    }
+
+    .dropdown-menu {
+        border-radius: 12px;
+        padding: 0.5rem;
+        border: 1px solid var(--card-border);
+        background: var(--card-bg);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .dropdown-item {
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        color: var(--body-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .dropdown-item:hover {
+        background: var(--nav-bg);
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .dropdown-item:hover {
+        color: var(--tansaf-light-blue);
+    }
+
+    .badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .fc-daygrid-day {
+        border-radius: 50% !important;
+        overflow: hidden;
+    }
+
+    .fc-daygrid-day-frame {
+        border-radius: 50%;
+        padding: 0.5rem;
+    }
+
+    .fc-daygrid-day-number {
+        font-weight: 500;
+    }
+
+    .fc-daygrid-day.fc-day-today {
+        background: var(--tansaf-blue) !important;
+        color: white;
+    }
+
+    [data-bs-theme="dark"] .fc-daygrid-day.fc-day-today {
+        background: var(--tansaf-light-blue) !important;
+    }
+
+    .fc-button-primary {
+        background: var(--tansaf-blue) !important;
+        border-color: var(--tansaf-blue) !important;
+    }
+
+    [data-bs-theme="dark"] .fc-button-primary {
+        background: var(--tansaf-light-blue) !important;
+        border-color: var(--tansaf-light-blue) !important;
+    }
+
+    @media (max-width: 992px) {
+        .main-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .welcome-section {
+            padding: 1.5rem;
+        }
+
+        .welcome-section h1 {
+            font-size: 2rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .calendar-section {
+            min-height: 400px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-section">
+        <h1>Welcome back, {{user.first_name}}!</h1>
+        <p>Track your cohort's progress and manage each other's academic journey</p>
+    </div>
+
+    <!-- <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle">
+                <i class="fas fa-tasks text-primary"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ assignments_count }}</h3>
+                <p>Pending Assignments</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle">
+                <i class="fas fa-file-alt text-success"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ applications_count }}</h3>
+                <p>Active Applications</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-info-subtle">
+                <i class="fas fa-graduation-cap text-info"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ sat_tests_count }}</h3>
+                <p>Available SAT Tests</p>
+            </div>
+        </div>
+    </div> -->
+
+    <div class="main-content">
+        <div class="calendar-section">
+            <div id="calendar"></div>
+        </div>
+
+        <div class="side-section">
+            <!-- Assignments -->
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon bg-primary-subtle">
+                        <i class="fas fa-tasks text-primary"></i>
+                    </div>
+                    <h5 class="feature-title">Assignments</h5>
+                </div>
+                <div class="feature-content">
+                    <p class="text-muted mb-2">You have {{ assignments_count }} pending assignments</p>
+                    {% if sat_tests_count > 0 %}
+                    <div class="d-flex align-items-center" style="color: var(--tansaf-blue)">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>Including {{ sat_tests_count }} available SAT {% if sat_tests_count == 1 %}test{% else %}tests{% endif %}</small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="dropdown w-100">
+                    <button class="btn btn-primary w-100" type="button" id="assignmentsDropdown" data-bs-toggle="dropdown">
+                        Manage Assignments
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu w-100" aria-labelledby="assignmentsDropdown">
+                        <li>
+                            <a class="dropdown-item" href="{% url 'sat_dashboard' %}">
+                                SAT Assignments
+                                {% if sat_tests_count > 0 %}
+                                <span class="badge bg-primary">{{ sat_tests_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li><a class="dropdown-item" href="{% url 'login' %}">IELTS Assignments</a></li>
+                        <li><a class="dropdown-item" href="{% url 'login' %}">AP Assignments</a></li>
+                        <li><a class="dropdown-item" href="{% url 'login' %}">ACT Assignments</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Applications -->
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon bg-success-subtle">
+                        <i class="fas fa-file-alt text-success"></i>
+                    </div>
+                    <h5 class="feature-title">Applications</h5>
+                </div>
+                <div class="feature-content">
+                    <p class="text-muted">Track and manage your college applications</p>
+                </div>
+                <a href="#" class="btn btn-success w-100">
+                    Manage Applications
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- TansaChat -->
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon bg-info-subtle">
+                        <i class="fas fa-comments text-info"></i>
+                    </div>
+                    <h5 class="feature-title">TansaChat</h5>
+                </div>
+                <div class="feature-content">
+                    <p class="text-muted">Get help with your assignments and applications</p>
+                </div>
+                <a href="{% url 'chat_home' %}" class="btn btn-info w-100">
+                    Go to Chat
+                    <i class="fas fa-comment"></i>
+                </a>
+            </div>
+
+            <!-- Resources -->
+            <div class="feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon bg-warning-subtle">
+                        <i class="fas fa-book text-warning"></i>
+                    </div>
+                    <h5 class="feature-title">Resources</h5>
+                </div>
+                <div class="feature-content">
+                    <p class="text-muted">Access study materials and resources</p>
+                </div>
+                <a href="" class="btn btn-warning w-100">
+                    Browse Resources
+                    <i class="fas fa-book-reader"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Event Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="eventTitle"></p>
+                <p id="eventTime"></p>
+                <p id="eventDescription"></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: function(info, successCallback, failureCallback) {
+                fetch('/api/events/')
+                    .then(response => response.json())
+                    .then(data => {
+                        successCallback(data.map(event => ({
+                            title: event.title,
+                            start: event.start_time,
+                            end: event.end_time,
+                            description: event.description,
+                            backgroundColor: event.color || '#3788d8'
+                        })));
+                    })
+                    .catch(error => {
+                        failureCallback(error);
+                    });
+            },
+            eventClick: function(info) {
+                document.getElementById('eventTitle').textContent = info.event.title;
+                document.getElementById('eventTime').textContent = `${info.event.start.toLocaleString()} - ${info.event.end.toLocaleString()}`;
+                document.getElementById('eventDescription').textContent = info.event.extendedProps.description || 'No description available';
+                new bootstrap.Modal(document.getElementById('eventModal')).show();
+            },
+            height: '100%',
+            dayMaxEvents: true
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

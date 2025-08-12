@@ -1,0 +1,456 @@
+{% extends 'staff/besa.html' %}
+{% load static %}
+
+{% block title %}Application Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/login copy 3.css' %}">
+<!-- <style></style> -->
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>My Applications Dashboard</h1>
+        <p class="text-muted">Track your Application's progress and completion status</p>
+    </div>
+    <div class="login-container">
+        <div class="form-side">
+            <div class="form-header">
+                <h2>Hi, {{ user.get_full_name }}!
+                </h2>
+                <p>
+                    Congratulations on making it this far! Feel free to preview your application before <b>submitting</b>
+                    it.
+                </p>
+                <br>
+                <h3>
+                    Application Status:
+                    {% if application.intro_completed and application.general_info_completed and application.contact_info_completed and application.school_info_completed and application.family_info_completed and application.siblings_completed and application.dependents_completed and application.financial_info_completed and application.activities_completed and application.distinctions_completed and application.other_inquiries_completed and application.writing_completed and application.files_signature %}
+                    <span class="completed">Complete</span>
+                    {% else %}
+                    <span class="incomplete">Incomplete</span>
+                    {% endif %}
+                </h3>
+                <br>
+            </div>
+            <form class="login-form" method="POST">
+                <h2>
+                    {% if application.general_contact_info_completed %}
+                    <i class="fa-regular fa-circle-check"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                {% endif %}
+                General and Contact Information
+                    <a href="{%url 'general_info_view' %}" class="btn-action" title="Edit"> 
+                        <i class="fas fa-pencil-alt"></i> Edit
+                    </a>
+                </h2>
+                <br>
+
+                <table class="info-table">
+                    <tbody>
+                        <tr>
+                            <td class="info-label">Applicant's Full Name</td>
+                            <td class="info-response">{{ application.first_name }} {{ application.middle_name }}
+                                {{application.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Date of Birth</td>
+                            <td class="info-response">{{ application.dob }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Gender</td>
+                            <td class="info-response">{{ application.gender }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Nationality</td>
+                            <td class="info-response">{{ application.nationality }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Place of Birth</td>
+                            <td class="info-response">{{ application.place_of_birth }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Residency</td>
+                            <td class="info-response">{{ application.residency }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Primary Phone Number</td>
+                            <td class="info-response"><a class="ei" href="tel:{{ application.tel1 }}">{{ application.tel1 }}</a></td>
+                        </tr>
+                        {% if application.tel2 %}
+
+                        <tr>
+                            <td class="info-label">Secondary Phone Number</td>
+                            <td class="info-response">{{ application.tel2 }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td class="info-label">Primary Email</td>
+                            <td class="info-response"><a class="ei" href="mailto:{{ application.email1 }}">{{ application.email1 }}</a></td>
+                        </tr>
+                        {% if application.email2 %}
+                        <tr>
+                            <td class="info-label">Secondary Email</td>
+                            <td class="info-response">{{ application.email2 }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </form>
+            <br>
+            <form class="login-form" method="POST">
+                <h2>
+                    {% if application.school_info_completed %}
+                    <i class="fa-regular fa-circle-check"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                {% endif %}
+
+                    Educational Information
+                    <a href="" class="btn-action" title="Edit"> 
+                        <i class="fas fa-pencil-alt"></i> Edit
+                    </a>
+
+                </h2>
+
+                <br>
+
+                <!-- A'level School Information -->
+                <h5 class="mb-3">A'level School Education</h5>
+                <table class="info-table">
+                    <tbody>
+                        <tr>
+                            <td class="info-label">Advanced School Name:</td>
+                            <td class="info-response">{{ application.adv_school_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Advanced School Phone Number:</td>
+                            <td class="info-response">{{ application.adv_school_phone }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Advanced School Email:</td>
+                            <td class="info-response">{{ application.adv_school_email }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Advanced School Curriculum:</td>
+                            <td class="info-response">{{ application.adv_curriculum }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- O'level School Information -->
+                <h5 class="mb-3">O'level School Education</h5>
+                <table class="info-table">
+                    <tbody>
+                        <tr>
+                            <td class="info-label">O'level School Name:</td>
+                            <td class="info-response">{{ application.olv_school_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">O'level School Phone:</td>
+                            <td class="info-response">{{ application.olv_school_phone }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">O'level School Email:</td>
+                            <td class="info-response">{{ application.olv_school_email }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">O'level School Curriculum:</td>
+                            <td class="info-response">{{ application.olv_curriculum }}</td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </form>
+            <br>
+            <form class="login-form" method="POST">
+                <h2>
+                    {% if application.family_info_completed %}
+                    <i class="fa-regular fa-circle-check"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                {% endif %}
+                Parents Information
+                <a href="" class="btn-action" title="Edit"> 
+                    <i class="fas fa-pencil-alt"></i> Edit
+                </a>
+            </h3>
+
+                </h2>
+                
+                <!-- Parent 1 Information -->
+                <h5 class="mb-3">Parent/Guardian 1</h5>
+                <table class="info-table">
+                    <tbody>
+                        <tr>
+                            <td class="info-label">Parent's Full Name:</td>
+                            <td class="info-response">{{ application.par1_full_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Phone Number:</td>
+                            <td class="info-response">{{ application.par1_phone }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Email:</td>
+                            <td class="info-response"><a class="ei" href="mailto:{{ application.par1_email }}">{{ application.par1_email }}</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Parent 2 Information -->
+                {% if application.report_other_par %}
+                <h5 class="mb-3 mt-4">Parent/Guardian 2</h5>
+                <table class="info-table">
+                    <tbody>
+                        <tr>
+                            <td class="info-label">Parent's Full Name:</td>
+                            <td class="info-response">{{ application.par2_full_name }} </td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Phone Number:</td>
+                            <td class="info-response">{{ application.par2_phone }}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Email:</td>
+                            <td class="info-response"><a class="ei" href="mailto:{{ application.par2_email }}">{{ application.par2_email }}</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                {% endif %}
+                <br>
+                
+            </form>
+            <br>
+
+            <form class="login-form" method="POST">
+                <h2>
+                    {% if application.files_signature %}
+                    <i class="fa-regular fa-circle-check"></i>
+                {% else %}
+                    <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                {% endif %}
+
+                    Documentations
+                    <a href="" class="btn-action" title="Edit"> 
+                        <i class="fas fa-pencil-alt"></i> Edit
+                    </a>
+
+                </h2>
+                <br>
+
+                <!-- Documents Information Section -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="info-table">
+                            <tbody>
+                                {% if application.financial %}
+                                <tr>
+                                    <td class="info-label">Financial Documents:</td>
+                                    <td class="info-response"><a href="{{ application.financial.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+                                {% if application.rec_letter1 %}
+                                <tr>
+                                    <td class="info-label">Recommendation Letter 1:</td>
+                                    <td class="info-response"><a href="{{ application.rec_letter1.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+
+                                {% if application.rec_letter2 %}
+                                <tr>
+                                    <td class="info-label">Recommendation Letter 2:</td>
+                                    <td class="info-response"><a href="{{ application.rec_letter2.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+
+                                {% if application.ib_scores %}
+                                <tr>
+                                    <td class="info-label">IB Scores:</td>
+                                    <td class="info-response"><a href="{{ application.ib_scores.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+
+                                {% if application.csee_results %}
+                                <tr>
+                                    <td class="info-label">CSEE Results:</td>
+                                    <td class="info-response"><a href="{{ application.csee_results.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+
+                                {% if application.school_transcripts %}
+                                <tr>
+                                    <td class="info-label">School Transcripts:</td>
+                                    <td class="info-response"><a href="{{ application.school_transcripts.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+
+                                {% if application.official_id %}
+                                <tr>
+                                    <td class="info-label">Official ID:</td>
+                                    <td class="info-response"><a href="{{ application.official_id.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+
+                                {% if application.supps %}
+                                <tr>
+                                    <td class="info-label">Supplementary Documents:</td>
+                                    <td class="info-response"><a href="{{ application.supps.url }}"
+                                            target="_blank">View File</a></td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td class="info-label">Agreed to the terms and conditions?</td>
+                                    <td class="info-response">{{ application.agreed }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-label">Signature</td>
+                                    <td class="info-response">{{ application.signature }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-label">Signature Date</td>
+                                    <td class="info-response">{{ application.signdate }}</td>
+                                </tr>
+    
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </form>
+            <br>
+        </div>
+    </div>
+</div>
+<div class="button-container" style="margin: auto;">
+    <button id="download-btn" class="button" onclick="downloadPDF()">
+        <i class="fas fa-file-pdf"></i> Download PDF
+    </button>
+    <form method="post" onsubmit="return confirmSubmit()">
+        {% csrf_token %}
+        <button id="submit-btn" class="button"
+        {% if application.intro_completed and application.general_info_completed and application.contact_info_completed and application.school_info_completed and application.family_info_completed and application.siblings_completed and application.dependents_completed and application.financial_info_completed and application.activities_completed and application.distinctions_completed and application.other_inquiries_completed and application.writing_completed and application.files_signature %}
+        {% else %}
+            disabled="disabled"
+        {% endif %}
+    >
+        <i class="fas fa-paper-plane"></i> Submit
+    </button>
+    
+    </form>
+</div>
+<!-- <a href="#" class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</a> -->
+<div id="back-to-top">
+    <i class="fas fa-arrow-up"></i>
+  </div>
+
+<!-- Toast Messages -->
+{% if messages %}
+<div class="fixed-toast-container">
+    {% for message in messages %}
+    <div class="toast-message {% if message.tags %}{{ message.tags }}{% endif %}">
+        <div class="toast-content">
+            <div class="toast-text">{{ message }}</div>
+            <button type="button" class="toast-close" onclick="this.parentElement.parentElement.remove()">×</button>
+        </div>
+        <div class="toast-progress">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+    // Automatically remove toast messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        const toastMessages = document.querySelectorAll('.toast-message');
+        toastMessages.forEach(toast => {
+            setTimeout(() => {
+                toast.remove(); // Remove the toast message after 5 seconds
+            }, 10000); // 5000 milliseconds = 5 seconds
+        });
+    });
+
+</script>
+{% endif %}
+<!-- Scripts -->
+<script src="{% static 'js/login.js' %}"></script>
+<script>
+    // Function to download the PDF
+    function downloadPDF() {
+        const element = document.getElementById('preview-contenti');
+        const opt = {
+            margin: 0.5, // Adjust margin as needed
+            filename: 'TanSAF_Application.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+                scale: 2,
+                useCORS: true, // Allow cross-origin images/fonts
+                logging: true, // Enable logging for debugging
+                scrollY: 0, // Start capturing from the top of the page
+                windowHeight: document.documentElement.scrollHeight, // Capture the full height of the page
+            },
+            jsPDF: {
+                unit: 'in',
+                format: 'a4',
+                orientation: 'portrait',
+            },
+            fontFaces: true, // Embed custom fonts
+        };
+
+        // Generate PDF
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function confirmSubmit() {
+    // Show confirmation dialog
+    // var isConfirmed = window.confirm("Are you sure you want to submit?");
+    var isConfirmed = window.confirm("You won't be able to edit your responses hereafter, are you sure you want to submit?");
+
+    
+    // If the user clicks "OK" (true), submit the form; otherwise, prevent submission
+    return isConfirmed;
+}
+    document.addEventListener('DOMContentLoaded', () => {
+const backToTopButton = document.getElementById('back-to-top');
+
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 100) {
+        backToTopButton.classList.add('show');
+    } else {
+        backToTopButton.classList.remove('show');
+    }
+});
+
+backToTopButton.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+});
+
+    // Function to show/hide the 'Back to Top' button based on scroll position
+    window.onscroll = function () {
+        const backToTopBtn = document.getElementById("backToTop");
+        if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+            backToTopBtn.style.display = "block";
+        } else {
+            backToTopBtn.style.display = "none";
+        }
+    };
+
+    // Function to scroll back to the top
+    function scrollToTop() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+</script>
+
+{% endblock %}

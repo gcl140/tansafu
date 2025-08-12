@@ -1,0 +1,218 @@
+:root {
+    --tansaf-gold: #D4AF37;
+    --tansaf-blue: #006994;
+    --tansaf-light-gold: #F4E4BC;
+    --tansaf-light-blue: #E6F3F7;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s, color 0.3s;
+    background-color: #f8f9fa;
+}
+
+/* Dark Mode Styles */
+body.dark-mode {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+.dark-mode .navbar {
+    background-color: #2d2d2d !important;
+    border-bottom: 1px solid #3d3d3d;
+}
+
+.dark-mode .navbar-brand,
+.dark-mode .nav-link {
+    color: #ffffff !important;
+}
+
+.dark-mode .dashboard-card {
+    background-color: #2d2d2d;
+    border-color: #3d3d3d;
+}
+
+.dark-mode .text-muted {
+    color: #adb5bd !important;
+}
+
+.dark-mode .dropdown-menu {
+    background-color: #2d2d2d;
+    border-color: #3d3d3d;
+}
+
+.dark-mode .dropdown-item {
+    color: #ffffff;
+}
+
+.dark-mode .dropdown-item:hover {
+    background-color: #3d3d3d;
+}
+
+.dark-mode .modal-content {
+    background-color: #2d2d2d;
+    border-color: #3d3d3d;
+}
+
+.dark-mode .modal-header {
+    border-bottom-color: #3d3d3d;
+}
+
+.dark-mode .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Navbar Styles */
+.navbar {
+    background: linear-gradient(135deg, var(--tansaf-light-gold), var(--tansaf-light-blue)) !important;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    color: var(--tansaf-blue) !important;
+}
+
+.nav-link {
+    color: var(--tansaf-blue) !important;
+    position: relative;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--tansaf-gold);
+    transition: width 0.3s;
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+    background: #ffffff;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+    height: 100%;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Feature Icons */
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Calendar Styles */
+.fc {
+    background: #ffffff;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode .fc {
+    background: #2d2d2d;
+    border-color: #3d3d3d;
+}
+
+.dark-mode .fc-theme-standard td,
+.dark-mode .fc-theme-standard th {
+    border-color: #3d3d3d;
+}
+
+.dark-mode .fc-theme-standard .fc-scrollgrid {
+    border-color: #3d3d3d;
+}
+
+.fc .fc-button-primary {
+    background-color: var(--tansaf-blue);
+    border-color: var(--tansaf-blue);
+}
+
+.fc .fc-button-primary:hover {
+    background-color: var(--tansaf-gold);
+    border-color: var(--tansaf-gold);
+}
+
+.fc .fc-daygrid-day.fc-day-today {
+    background-color: var(--tansaf-light-gold) !important;
+}
+
+.dark-mode .fc .fc-daygrid-day.fc-day-today {
+    background-color: rgba(212, 175, 55, 0.2) !important;
+}
+
+.dark-mode .fc-daygrid-day-number,
+.dark-mode .fc-col-header-cell-cushion {
+    color: #ffffff;
+}
+
+/* Theme Toggle */
+.theme-toggle {
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background-color 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+
+.theme-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.dark-mode .theme-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Notification Badge */
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: var(--tansaf-gold);
+    color: white;
+    border-radius: 50%;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .dashboard-card {
+        margin-bottom: 1rem;
+    }
+    
+    .fc {
+        padding: 1rem;
+    }
+    
+    .fc .fc-toolbar {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .fc .fc-toolbar-title {
+        font-size: 1.2rem;
+    }
+}

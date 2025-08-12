@@ -1,0 +1,292 @@
+
+<style>
+
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+  
+  
+  .datepicker {
+    width: 95%;
+    max-width: 350px;
+    background-color: var(--c-bg-tertiary);
+    border-radius: 10px;
+    box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.2), 0 5px 10px 0 rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+    margin-bottom: 10px;
+  }
+  
+  .datepicker-top {
+    margin-bottom: 1rem;
+  }
+  
+  .btn-group {
+    /* display: flex; */
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    margin-top: -0.5rem;
+  }
+  
+  .tag {
+    margin-right: 0.5rem;
+    margin-top: 0.5rem;
+    border: 0;
+    background-color: #EAEBEC;
+    border-radius: 10px;
+    padding: 0.5em 0.75em;
+    font-weight: 600;
+  }
+  
+  .month-selector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background-color: #FFF;
+    border-radius: 12px;
+    width: 2.5rem;
+    height: 2.5rem;
+    box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.25), 0 0 10px 0 rgba(0, 0, 0, 0.15);
+  }
+  
+  .month-name {
+    font-weight: 600;
+  }
+  
+  .datepicker-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-row-gap: 1rem;
+  }
+  
+  .day, .date {
+    justify-self: center;
+  }
+  
+  .day {
+    color: #e2e2e2;
+    font-size: 0.875em;
+    font-weight: 500;
+    justify-self: center;
+    text-decoration: underline;
+  }
+  
+  .date {
+    border: 0;
+    padding: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    background-color: transparent;
+    cursor: pointer;
+    color: gold;
+  }
+  .date:focus {
+    outline: 0;
+    color: var(--c-theme-primary);
+    border: 2px solid var(--c-theme-primary-accent);
+  }
+  
+  .faded {
+    color: var(--c-text-secondary);
+  }
+  
+  .current-day {
+    color: #fff;
+    border-color: var(--c-theme-primary);
+    background-color: var(--c-theme-primary);
+  }
+  .current-day:focus {
+    background-color: var(--c-theme-primary-accent);
+  }
+  </style>
+<div class="datepicker">
+  <div class="datepicker-top">
+    <div class="btn-group">
+      <center>
+        <button class="tag">Today</button>
+      </center>
+    </div>
+    <div class="month-selector">
+      <button class="arrow" onclick="changeMonth(-1)"><i class="material-icons">chevron_left</i></button>
+      <span class="month-name" id="month-name">March 2025</span>
+      <button class="arrow" onclick="changeMonth(1)"><i class="material-icons">chevron_right</i></button>
+    </div>
+  </div>
+  <div class="datepicker-calendar" id="datepicker-calendar">
+    <span class="day">Su</span>
+    <span class="day">Mo</span>
+    <span class="day">Tu</span>
+    <span class="day">We</span>
+    <span class="day">Th</span>
+    <span class="day">Fr</span>
+    <span class="day">Sa</span>
+  </div>
+</div>
+
+<!-- Modal to display event details -->
+<div id="event-modal" class="modal">
+  <div class="modal-content">
+    <h2 id="event-title"></h2>
+    <p id="event-description"></p>
+    <p id="event-date"></p>
+  </div>
+</div>
+
+<script>
+  let currentMonth = {{ current_month }} - 1;  // Current month (0-based)
+  let currentYear = {{ current_year }}; // Current year
+  const events = {{ events|safe }}; // Use the serialized events passed from Django
+
+  const daysInMonth = (month, year) => {
+    return new Date(year, month, 0).getDate();
+  };
+
+  const generateCalendar = () => {
+    const calendarElement = document.getElementById("datepicker-calendar");
+    const monthNameElement = document.getElementById("month-name");
+
+    // Get current date information
+    const now = new Date(currentYear, currentMonth);
+    const currentDay = new Date().getDate();
+
+    // Set month name
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    monthNameElement.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+    // Get number of days in current month
+    const daysInCurrentMonth = daysInMonth(currentMonth + 1, currentYear);
+
+    // Get the starting day of the week (0 = Sunday, 1 = Monday, etc.)
+    const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+
+    // Clear the calendar
+    calendarElement.innerHTML = `
+      <span class="day">Su</span>
+      <span class="day">Mo</span>
+      <span class="day">Tu</span>
+      <span class="day">We</span>
+      <span class="day">Th</span>
+      <span class="day">Fr</span>
+      <span class="day">Sa</span>
+    `;
+
+    // Loop to create the days for the calendar
+    let date = 1;
+
+    // Add faded days for previous month
+    for (let i = 0; i < firstDayOfMonth; i++) {
+      const fadedButton = document.createElement("button");
+      fadedButton.classList.add("date", "faded");
+      fadedButton.textContent = "";
+      calendarElement.appendChild(fadedButton);
+    }
+
+    // Add actual days of the current month
+    for (let i = 0; i < daysInCurrentMonth; i++) {
+      const button = document.createElement("button");
+      button.classList.add("date");
+
+      // Check if the date has an event and apply special styling
+      const eventDate = new Date(currentYear, currentMonth, date).toISOString().split('T')[0];
+      const event = events.find(e => e.date === eventDate);
+      if (event) {
+        button.classList.add("event-day");
+        button.onclick = () => showEvent(event);
+      }
+
+      // Highlight the current date
+      if (date === currentDay) {
+        button.classList.add("current-day");
+      }
+
+      button.textContent = date;
+      calendarElement.appendChild(button);
+      date++;
+    }
+
+    // Add faded days for next month (if the calendar doesn't fill up)
+    const remainingDays = 42 - (firstDayOfMonth + daysInCurrentMonth);
+    for (let i = 0; i < remainingDays; i++) {
+      const fadedButton = document.createElement("button");
+      fadedButton.classList.add("date", "faded");
+      fadedButton.textContent = "";
+      calendarElement.appendChild(fadedButton);
+    }
+  };
+
+  const changeMonth = (increment) => {
+    currentMonth += increment;
+
+    if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+    } else if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+    }
+
+    generateCalendar();
+  };
+
+  const showEvent = (event) => {
+    document.getElementById("event-title").textContent = event.title;
+    document.getElementById("event-description").textContent = event.description;
+    document.getElementById("event-date").textContent = event.date;
+
+    // Show modal
+    const modal = document.getElementById("event-modal");
+    modal.style.display = "block";
+
+    // Close modal after a short period (e.g., 3 seconds)
+    setTimeout(() => {
+      modal.style.display = "none";
+    }, 3000);
+  };
+
+  // Call generateCalendar to initially load the calendar
+  generateCalendar();
+
+</script>
+
+<!-- Add your modal styles -->
+<style>
+  .event-day {
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+    transition: all 0.3s ease;
+  }
+
+  .event-day:hover {
+    background-color: rgba(255, 0, 0, 0.1);
+    cursor: pointer;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    text-align: center;
+  }
+</style>

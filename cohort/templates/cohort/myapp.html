@@ -1,0 +1,764 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}Application Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    .font-semibold{
+        border-bottom: 1px rgba(128, 128, 128, 0.26) solid;
+        text-transform: uppercase;
+    }
+</style>
+<div class="container mx-auto px-2 py-6 space-y-8">
+    <!-- Personal Info -->
+         <!-- Completion Status -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+        <h2 class="text-2xl font-bold mb-4 text-blue-700">Form Completion Status</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div><span class="font-semibold">General Info:</span> {% if application.general_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">School Info:</span> {% if application.school_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Activities Info:</span> {% if application.activities_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Distinctions Info:</span> {% if application.distinctions_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Academic Reports Info:</span> {% if application.academic_reports_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Academic Info:</span> {% if application.academic_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Test Scores Info:</span> {% if application.test_scores_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Career Info:</span> {% if application.career_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Writing Info:</span> {% if application.writing_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Additional Info:</span> {% if application.additional_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Recommendations:</span> {% if application.recommendations_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+          <div><span class="font-semibold">Documents:</span> {% if application.files_signature %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        </div>
+      </div>
+  
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">{% if application.general_info_completed %}<span class="text-green-600 font-bold">&#10003; Personal Information</span>{% else %}<span class="text-red-600 font-bold">&#10007; Personal Information</span>{% endif %}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">First Name:</span> {{ application.first_name }}</div>
+        <div><span class="font-semibold">Middle Name:</span> {{ application.middle_name }}</div>
+        <div><span class="font-semibold">Last Name:</span> {{ application.last_name }}</div>
+        <div><span class="font-semibold">Date of Birth:</span> {{ application.dob }}</div>
+        <div><span class="font-semibold">Gender:</span> {{ application.get_gender_display }}</div>
+        <div><span class="font-semibold">Phone:</span> {{ application.tel1 }}</div>
+        <div><span class="font-semibold">Email:</span> {{ application.email1 }}</div>
+      </div>
+    </div>
+
+    <!-- School Info -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">{% if application.school_info_completed %}<span class="text-green-600 font-bold">&#10003; School Information</span>{% else %}<span class="text-red-600 font-bold">&#10007; School Information</span>{% endif %}<h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">Advanced School Name:</span> {{ application.adv_school_name }}</div>
+        <div><span class="font-semibold">Advanced School Phone:</span> {{ application.adv_school_phone }}</div>
+        <div><span class="font-semibold">Advanced School Email:</span> {{ application.adv_school_email }}</div>
+        <div><span class="font-semibold">Advanced Curriculum:</span> {{ application.adv_curriculum }}</div>
+        <div><span class="font-semibold">Advanced Location:</span> {{ application.adv_location }}</div>
+        <div><span class="font-semibold">On Gap Year:</span> {{ application.on_gap_year|yesno:"Yes,No" }}</div>
+        <div class="md:col-span-2 lg:col-span-3"><span class="font-semibold">Gap Year Essay:</span> {{ application.gap_year_essay }}</div>
+        <div><span class="font-semibold">O-Level School Name:</span> {{ application.olv_school_name }}</div>
+        <div><span class="font-semibold">O-Level School Phone:</span> {{ application.olv_school_phone }}</div>
+        <div><span class="font-semibold">O-Level School Email:</span> {{ application.olv_school_email }}</div>
+        <div><span class="font-semibold">O-Level Curriculum:</span> {{ application.olv_curriculum }}</div>
+        <div><span class="font-semibold">O-Level Location:</span> {{ application.olv_location }}</div>
+        <div class="md:col-span-2 lg:col-span-3"><span class="font-semibold">School Transition Essay:</span> {{ application.school_transition_essay }}</div>
+        <div><span class="font-semibold">Graduating Class Size:</span> {{ application.graduating_class_size }}</div>
+        <div><span class="font-semibold">Class Rank Reporting:</span> {{ application.class_rank_reporting }}</div>
+        <div><span class="font-semibold">Class Rank:</span> {{ application.class_rank }}</div>
+        <div><span class="font-semibold">Rank Weighting:</span> {{ application.rank_weighting }}</div>
+        <div><span class="font-semibold">School Scheduling System:</span> {{ application.school_scheduling_system }}</div>
+        <div><span class="font-semibold">High School Edu Path:</span> {{ application.high_school_edu_path }}</div>
+      </div>
+    </div>
+
+    <!-- Academic Preferences -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Academic & University Preferences</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">Preferred Course 1:</span> {{ application.preferred_course_1 }}</div>
+        <div><span class="font-semibold">Preferred Course 2:</span> {{ application.preferred_course_2 }}</div>
+        <div><span class="font-semibold">Preferred Course 3:</span> {{ application.preferred_course_3 }}</div>
+        <div><span class="font-semibold">Preferred University 1:</span> {{ application.preferred_university_1 }}</div>
+        <div><span class="font-semibold">Preferred University 2:</span> {{ application.preferred_university_2 }}</div>
+        <div><span class="font-semibold">Preferred University 3:</span> {{ application.preferred_university_3 }}</div>
+      </div>
+    </div>
+
+    <!-- Test Scores -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Test Scores</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">SAT for SAT:</span> {{ application.sat_for_sat|yesno:"Yes,No" }}</div>
+        <div><span class="font-semibold">SAT Type:</span> {{ application.sat_type }}</div>
+        <div><span class="font-semibold">SAT RW Score:</span> {{ application.sat_rw_score }}</div>
+        <div><span class="font-semibold">SAT Math Score:</span> {{ application.sat_math_score }}</div>
+        <div><span class="font-semibold">SAT Date:</span> {{ application.sat_date }}</div>
+        <div><span class="font-semibold">SAT for English:</span> {{ application.sat_for_eng|yesno:"Yes,No" }}</div>
+        <div><span class="font-semibold">English Type:</span> {{ application.eng_type }}</div>
+        <div><span class="font-semibold">English Reading Score:</span> {{ application.eng_reading_score }}</div>
+        <div><span class="font-semibold">English Writing Score:</span> {{ application.eng_writing_score }}</div>
+        <div><span class="font-semibold">English Listening Score:</span> {{ application.eng_listening_score }}</div>
+        <div><span class="font-semibold">English Speaking Score:</span> {{ application.eng_speaking_score }}</div>
+        <div><span class="font-semibold">English Date:</span> {{ application.eng_date }}</div>
+      </div>
+    </div>
+
+    <!-- Essays -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Essays</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">Personal Statement Type:</span> {{ application.personal_statement_type }}</div>
+        <div class="md:col-span-2 lg:col-span-3"><span class="font-semibold">Personal Statement:</span> {{ application.personal_statement }}</div>
+      </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Additional Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">Has Passport:</span> {{ application.has_passport|yesno:"Yes,No" }}</div>
+        <div><span class="font-semibold">Covid Impact:</span> {{ application.covid_impact|yesno:"Yes,No" }}</div>
+        <div class="md:col-span-2 lg:col-span-3"><span class="font-semibold">Covid Impact Details:</span> {{ application.covid_impact_details }}</div>
+        <div><span class="font-semibold">Disciplinary Violation:</span> {{ application.has_disciplinary_violation|yesno:"Yes,No" }}</div>
+        <div class="md:col-span-2 lg:col-span-3"><span class="font-semibold">Disciplinary Details:</span> {{ application.disciplinary_details }}</div>
+        <div><span class="font-semibold">Additional Circumstances:</span> {{ application.additional_circumstances|yesno:"Yes,No" }}</div>
+        <div class="md:col-span-2 lg:col-span-3"><span class="font-semibold">Additional Circumstances Details:</span> {{ application.additional_circumstances_details }}</div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Recommendations</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">Rec 1 Name:</span> {{ application.rec_tr1_full_name }}</div>
+        <div><span class="font-semibold">Rec 1 Phone:</span> {{ application.rec_tr1_phone }}</div>
+        <div><span class="font-semibold">Rec 1 Email:</span> {{ application.rec_tr1_email }}</div>
+        <div><span class="font-semibold">Rec Letter 1:</span> {% if application.rec_letter1 %}<a class="text-blue-600 underline" href="{{ application.rec_letter1.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">Rec 2 Name:</span> {{ application.rec_tr2_full_name }}</div>
+        <div><span class="font-semibold">Rec 2 Phone:</span> {{ application.rec_tr2_phone }}</div>
+        <div><span class="font-semibold">Rec 2 Email:</span> {{ application.rec_tr2_email }}</div>
+        <div><span class="font-semibold">Rec Letter 2:</span> {% if application.rec_letter2 %}<a class="text-blue-600 underline" href="{{ application.rec_letter2.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">Rec 3 Name:</span> {{ application.rec_tr3_full_name }}</div>
+        <div><span class="font-semibold">Rec 3 Phone:</span> {{ application.rec_tr3_phone }}</div>
+        <div><span class="font-semibold">Rec 3 Email:</span> {{ application.rec_tr3_email }}</div>
+        <div><span class="font-semibold">Rec Letter 3:</span> {% if application.rec_letter3 %}<a class="text-blue-600 underline" href="{{ application.rec_letter3.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">Peer Rec:</span> {% if application.peer_rec %}<a class="text-blue-600 underline" href="{{ application.peer_rec.url }}">Download</a>{% else %}N/A{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Uploaded Documents</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">CSEE Certificate:</span> {% if application.csee_certificate %}<a class="text-blue-600 underline" href="{{ application.csee_certificate.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">ACSEE Certificate:</span> {% if application.acsee_certificate %}<a class="text-blue-600 underline" href="{{ application.acsee_certificate.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">O-Level Transcripts:</span> {% if application.olvl_transcripts %}<a class="text-blue-600 underline" href="{{ application.olvl_transcripts.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">A-Level/Advanced Transcripts:</span> {% if application.adv_transcripts %}<a class="text-blue-600 underline" href="{{ application.adv_transcripts.url }}">Download</a>{% else %}N/A{% endif %}</div>
+        <div><span class="font-semibold">Resume:</span> {% if application.resume %}<a class="text-blue-600 underline" href="{{ application.resume.url }}">Download</a>{% else %}N/A{% endif %}</div>
+      </div>
+    </div>
+
+    <!-- Signature & Dates -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Signature & Dates</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">Signature:</span> {{ application.signature }}</div>
+        <div><span class="font-semibold">Signed Date:</span> {{ application.signdate }}</div>
+        <div><span class="font-semibold">Created:</span> {{ application.created }}</div>
+        <div><span class="font-semibold">Updated:</span> {{ application.updated }}</div>
+      </div>
+    </div>
+
+
+    <!-- Activities Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Activities</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-100">
+            <tr>
+              <th class="px-4 py-2 text-left">Type</th>
+              <th class="px-4 py-2 text-left">Leadership Position</th>
+              <th class="px-4 py-2 text-left">Organization</th>
+              <th class="px-4 py-2 text-left">Weeks/Year</th>
+              <th class="px-4 py-2 text-left">Hours/Week</th>
+              <th class="px-4 py-2 text-left">Start Year</th>
+              <th class="px-4 py-2 text-left">End Year</th>
+              <th class="px-4 py-2 text-left">Outside School?</th>
+              <th class="px-4 py-2 text-left">Description</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for activity in application.application_activities.all %}
+            <tr>
+              <td class="px-4 py-2">{{ activity.activity_type }}</td>
+              <td class="px-4 py-2">{{ activity.leadership_position }}</td>
+              <td class="px-4 py-2">{{ activity.organization_name }}</td>
+              <td class="px-4 py-2">{{ activity.weeksperyear }}</td>
+              <td class="px-4 py-2">{{ activity.hoursperweek }}</td>
+              <td class="px-4 py-2">{{ activity.start_year }}</td>
+              <td class="px-4 py-2">{{ activity.end_year }}</td>
+              <td class="px-4 py-2">{{ activity.outside_school|yesno:"Yes,No" }}</td>
+              <td class="px-4 py-2">{{ activity.activity_description }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="px-4 py-2 text-center text-gray-400">No activities listed.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Distinctions Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Distinctions</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-100">
+            <tr>
+              <th class="px-4 py-2 text-left">Distinction Name</th>
+              <th class="px-4 py-2 text-left">Level of Recognition</th>
+              <th class="px-4 py-2 text-left">Year</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for distinction in application.application_distinctions.all %}
+            <tr>
+              <td class="px-4 py-2">{{ distinction.distinction_name }}</td>
+              <td class="px-4 py-2">{{ distinction.level_of_rec }}</td>
+              <td class="px-4 py-2">{{ distinction.year }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="px-4 py-2 text-center text-gray-400">No distinctions listed.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Academic Course Reports Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 m-4">
+      <h2 class="text-2xl font-bold mb-4 text-blue-700">Academic Course Reports</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-blue-100">
+            <tr>
+              <th class="px-4 py-2 text-left">Subject</th>
+              <th class="px-4 py-2 text-left">Grade</th>
+              <th class="px-4 py-2 text-left">Score</th>
+              <th class="px-4 py-2 text-left">Score Type</th>
+              <th class="px-4 py-2 text-left">Exam Board</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for report in application.course_report.all %}
+            <tr>
+              <td class="px-4 py-2">{{ report.subject }}</td>
+              <td class="px-4 py-2">{{ report.level }}</td>
+              <td class="px-4 py-2">{{ report.leaving_exam_score }} ({{ report.leaving_exam_date }})</td>
+              <td class="px-4 py-2">{{ report.score_type }}</td>
+              <td class="px-4 py-2">{{ report.leaving_exam_exam_board }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="px-4 py-2 text-center text-gray-400">No academic course reports listed.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+</div>
+    <div class="row">
+
+            <div class="col-md-6" style="width: 100% !important;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            Status:
+                            {% if application.intro_completed and application.general_info_completed and application.contact_info_completed and application.school_info_completed and application.family_info_completed and application.siblings_completed and application.dependents_completed and application.financial_info_completed and application.activities_completed and application.distinctions_completed and application.other_inquiries_completed and application.writing_completed and application.files_signature %}
+                            <span class="completed">Complete</span>
+                            {% else %}
+                            <span class="incomplete">Incomplete</span>
+                            {% endif %}
+                            
+                                Status:
+                                {% if application.intro_completed and application.general_info_completed and application.contact_info_completed and application.school_info_completed and application.family_info_completed and application.siblings_completed and application.dependents_completed and application.financial_info_completed and application.activities_completed and application.distinctions_completed and application.other_inquiries_completed and application.writing_completed and application.files_signature %}
+                                <span class="completed">Complete</span>
+                                {% else %}
+                                <span class="incomplete">Incomplete</span>
+                                {% endif %}
+            
+
+                            </h2>
+                <p>
+                    Congratulations on making it this far! Feel free to preview your application before <b>submitting</b>
+                    it.
+                </p>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-pills nav-secondary nav-pills-no-bd" id="pills-tab-without-border" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="pills-home-tab-nobd" data-bs-toggle="pill" href="#pills-home-nobd" role="tab" aria-controls="pills-home-nobd" aria-selected="true">Preview</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="pills-profile-tab-nobd" data-bs-toggle="pill" href="#pills-profile-nobd" role="tab" aria-controls="pills-profile-nobd" aria-selected="false">Profile</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="pills-contact-tab-nobd" data-bs-toggle="pill" href="#pills-contact-nobd" role="tab" aria-controls="pills-contact-nobd" aria-selected="false">Contact</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content mt-2 mb-3" id="pills-without-border-tabContent">
+                            <div class="tab-pane fade show active" id="pills-home-nobd" role="tabpanel" aria-labelledby="pills-home-tab-nobd">
+                                <div class="form-side">
+                                    <br>
+                                    <form class="login-form" method="POST">
+                                        <h2>
+                                            {% if application.general_contact_info_completed %}
+                                            <i class="fa-regular fa-circle-check"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                                        {% endif %}
+                                        General and Contact Information
+                                            <a href="{%url 'general_info_view' %}" class="btn-action" title="Edit"> 
+                                                <i class="fas fa-pencil-alt"></i> Edit
+                                            </a>
+                                        </h2>
+                                        <br>
+                        
+                                        <table class="info-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="info-label">Applicant's Full Name</td>
+                                                    <td class="info-response">{{ application.first_name }} {{ application.middle_name }}
+                                                        {{application.last_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Date of Birth</td>
+                                                    <td class="info-response">{{ application.dob }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Gender</td>
+                                                    <td class="info-response">{{ application.gender }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Nationality</td>
+                                                    <td class="info-response">{{ application.nationality }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Place of Birth</td>
+                                                    <td class="info-response">{{ application.place_of_birth }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Residency</td>
+                                                    <td class="info-response">{{ application.residency }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Primary Phone Number</td>
+                                                    <td class="info-response"><a class="ei" href="tel:{{ application.tel1 }}">{{ application.tel1 }}</a></td>
+                                                </tr>
+                                                {% if application.tel2 %}
+                        
+                                                <tr>
+                                                    <td class="info-label">Secondary Phone Number</td>
+                                                    <td class="info-response">{{ application.tel2 }}</td>
+                                                </tr>
+                                                {% endif %}
+                                                <tr>
+                                                    <td class="info-label">Primary Email</td>
+                                                    <td class="info-response"><a class="ei" href="mailto:{{ application.email1 }}">{{ application.email1 }}</a></td>
+                                                </tr>
+                                                {% if application.email2 %}
+                                                <tr>
+                                                    <td class="info-label">Secondary Email</td>
+                                                    <td class="info-response">{{ application.email2 }}</td>
+                                                </tr>
+                                                {% endif %}
+                                            </tbody>
+                                        </table>
+                                    </form>
+                                    <br>
+                                    <form class="login-form" method="POST">
+                                        <h2>
+                                            {% if application.school_info_completed %}
+                                            <i class="fa-regular fa-circle-check"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                                        {% endif %}
+                        
+                                            Educational Information
+                                            <a href="" class="btn-action" title="Edit"> 
+                                                <i class="fas fa-pencil-alt"></i> Edit
+                                            </a>
+                        
+                                        </h2>
+                        
+                                        <br>
+                        
+                                        <!-- A'level School Information -->
+                                        <h5 class="mb-3">A'level School Education</h5>
+                                        <table class="info-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="info-label">Advanced School Name:</td>
+                                                    <td class="info-response">{{ application.adv_school_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Advanced School Phone Number:</td>
+                                                    <td class="info-response">{{ application.adv_school_phone }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Advanced School Email:</td>
+                                                    <td class="info-response">{{ application.adv_school_email }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Advanced School Curriculum:</td>
+                                                    <td class="info-response">{{ application.adv_curriculum }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                        
+                                        <!-- O'level School Information -->
+                                        <h5 class="mb-3">O'level School Education</h5>
+                                        <table class="info-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="info-label">O'level School Name:</td>
+                                                    <td class="info-response">{{ application.olv_school_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">O'level School Phone:</td>
+                                                    <td class="info-response">{{ application.olv_school_phone }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">O'level School Email:</td>
+                                                    <td class="info-response">{{ application.olv_school_email }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">O'level School Curriculum:</td>
+                                                    <td class="info-response">{{ application.olv_curriculum }}</td>
+                                                </tr>
+                                                
+                                            </tbody>
+                                        </table>
+                                    </form>
+                                    <br>
+                                    <form class="login-form" method="POST">
+                                        <h2>
+                                            {% if application.family_info_completed %}
+                                            <i class="fa-regular fa-circle-check"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                                        {% endif %}
+                                        Parents Information
+                                        <a href="" class="btn-action" title="Edit"> 
+                                            <i class="fas fa-pencil-alt"></i> Edit
+                                        </a>
+                                    </h3>
+                        
+                                        </h2>
+                                        
+                                        <!-- Parent 1 Information -->
+                                        <h5 class="mb-3">Parent/Guardian 1</h5>
+                                        <table class="info-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="info-label">Parent's Full Name:</td>
+                                                    <td class="info-response">{{ application.par1_full_name }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Phone Number:</td>
+                                                    <td class="info-response">{{ application.par1_phone }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Email:</td>
+                                                    <td class="info-response"><a class="ei" href="mailto:{{ application.par1_email }}">{{ application.par1_email }}</a></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                        
+                                        <!-- Parent 2 Information -->
+                                        {% if application.report_other_par %}
+                                        <h5 class="mb-3 mt-4">Parent/Guardian 2</h5>
+                                        <table class="info-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="info-label">Parent's Full Name:</td>
+                                                    <td class="info-response">{{ application.par2_full_name }} </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Phone Number:</td>
+                                                    <td class="info-response">{{ application.par2_phone }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="info-label">Email:</td>
+                                                    <td class="info-response"><a class="ei" href="mailto:{{ application.par2_email }}">{{ application.par2_email }}</a></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        {% endif %}
+                                        <br>
+                                        
+                                    </form>
+                                    <br>
+                        
+                                    <form class="login-form" method="POST">
+                                        <h2>
+                                            {% if application.files_signature %}
+                                            <i class="fa-regular fa-circle-check"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-circle-exclamation" id="red"></i>
+                                        {% endif %}
+                        
+                                            Documentations
+                                            <a href="" class="btn-action" title="Edit"> 
+                                                <i class="fas fa-pencil-alt"></i> Edit
+                                            </a>
+                        
+                                        </h2>
+                                        <br>
+                        
+                                        <!-- Documents Information Section -->
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <table class="info-table">
+                                                    <tbody>
+                                                        {% if application.financial %}
+                                                        <tr>
+                                                            <td class="info-label">Financial Documents:</td>
+                                                            <td class="info-response"><a href="{{ application.financial.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                                                        {% if application.rec_letter1 %}
+                                                        <tr>
+                                                            <td class="info-label">Recommendation Letter 1:</td>
+                                                            <td class="info-response"><a href="{{ application.rec_letter1.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                        
+                                                        {% if application.rec_letter2 %}
+                                                        <tr>
+                                                            <td class="info-label">Recommendation Letter 2:</td>
+                                                            <td class="info-response"><a href="{{ application.rec_letter2.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                        
+                                                        {% if application.ib_scores %}
+                                                        <tr>
+                                                            <td class="info-label">IB Scores:</td>
+                                                            <td class="info-response"><a href="{{ application.ib_scores.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                        
+                                                        {% if application.csee_results %}
+                                                        <tr>
+                                                            <td class="info-label">CSEE Results:</td>
+                                                            <td class="info-response"><a href="{{ application.csee_results.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                        
+                                                        {% if application.school_transcripts %}
+                                                        <tr>
+                                                            <td class="info-label">School Transcripts:</td>
+                                                            <td class="info-response"><a href="{{ application.school_transcripts.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                        
+                                                        {% if application.official_id %}
+                                                        <tr>
+                                                            <td class="info-label">Official ID:</td>
+                                                            <td class="info-response"><a href="{{ application.official_id.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                        
+                                                        {% if application.supps %}
+                                                        <tr>
+                                                            <td class="info-label">Supplementary Documents:</td>
+                                                            <td class="info-response"><a href="{{ application.supps.url }}"
+                                                                    target="_blank">View File</a></td>
+                                                        </tr>
+                                                        {% endif %}
+                                                        <tr>
+                                                            <td class="info-label">Agreed to the terms and conditions?</td>
+                                                            <td class="info-response">{{ application.agreed }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="info-label">Signature</td>
+                                                            <td class="info-response">{{ application.signature }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="info-label">Signature Date</td>
+                                                            <td class="info-response">{{ application.signdate }}</td>
+                                                        </tr>
+                            
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    <br>
+                                </div>                            </div>
+                            <div class="tab-pane fade" id="pills-profile-nobd" role="tabpanel" aria-labelledby="pills-profile-tab-nobd">
+                                <p>Even the all-powerful Pointing has no control about the blind texts it is an almost unorthographic life One day however a small line of blind text by the name of Lorem Ipsum decided to leave for the far World of Grammar.</p>
+                                <p>The Big Oxmox advised her not to do so, because there were thousands of bad Commas, wild Question Marks and devious Semikoli, but the Little Blind Text didn’t listen. She packed her seven versalia, put her initial into the belt and made herself on the way.
+                                </p>
+                            </div>
+                            <div class="tab-pane fade" id="pills-contact-nobd" role="tabpanel" aria-labelledby="pills-contact-tab-nobd">
+                                <p>Pityful a rethoric question ran over her cheek, then she continued her way. On her way she met a copy. The copy warned the Little Blind Text, that where it came from it would have been rewritten a thousand times and everything that was left from its origin would be the word "and" and the Little Blind Text should turn around and return to its own, safe country.</p>
+
+                                <p> But nothing the copy said could convince her and so it didn’t take long until a few insidious Copy Writers ambushed her, made her drunk with Longe and Parole and dragged her into their agency, where they abused her for their</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>		
+<div class="button-container" style="margin: auto;">
+    <button id="download-btn" class="button" onclick="downloadPDF()">
+        <i class="fas fa-file-pdf"></i> Download PDF
+    </button>
+    <form method="post" onsubmit="return confirmSubmit()">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div><span class="font-semibold">General Info</span>: {% if application.general_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">School Info</span>: {% if application.school_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Activities Info</span>: {% if application.activities_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Distinctions Info</span>: {% if application.distinctions_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Academic Reports Info</span>: {% if application.academic_reports_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Academic Info</span>: {% if application.academic_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Test Scores Info</span>: {% if application.test_scores_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Career Info</span>: {% if application.career_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Writing Info</span>: {% if application.writing_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Additional Info</span>: {% if application.additional_info_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Recommendations</span>: {% if application.recommendations_completed %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        <div><span class="font-semibold">Documents</span>: {% if application.files_signature %}<span class="text-green-600 font-bold">&#10003; Completed</span>{% else %}<span class="text-red-600 font-bold">&#10007; Incomplete</span>{% endif %}</div>
+        </div>
+        <button id="submit-btn" class="button"
+        {% if application.intro_completed and application.general_info_completed and application.contact_info_completed and application.school_info_completed and application.family_info_completed and application.siblings_completed and application.dependents_completed and application.financial_info_completed and application.activities_completed and application.distinctions_completed and application.other_inquiries_completed and application.writing_completed and application.files_signature %}
+        {% else %}
+            disabled="disabled"
+        {% endif %}
+    >
+        <i class="fas fa-paper-plane"></i> Submit
+    </button>
+    
+    </form>
+</div>
+<!-- <a href="#" class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</a> -->
+<div id="back-to-top" class="fixed left-6 bottom-6 z-50 w-12 h-12 flex items-center justify-center rounded-full bg-blue-600 text-white shadow-lg cursor-pointer hover:bg-blue-800 transition-colors duration-200">
+    <i class="fas fa-arrow-up text-2xl"></i>
+</div>
+<style>
+  /* For smooth hover and accessibility */
+  #back-to-top:focus { outline: 2px solid #2563eb; outline-offset: 2px; }
+</style>
+
+<!-- Toast Messages -->
+{% if messages %}
+<div class="fixed-toast-container">
+    {% for message in messages %}
+    <div class="toast-message {% if message.tags %}{{ message.tags }}{% endif %}">
+        <div class="toast-content">
+            <div class="toast-text">{{ message }}</div>
+            <button type="button" class="toast-close" onclick="this.parentElement.parentElement.remove()">×</button>
+        </div>
+        <div class="toast-progress">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+    // Automatically remove toast messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function () {
+        const toastMessages = document.querySelectorAll('.toast-message');
+        toastMessages.forEach(toast => {
+            setTimeout(() => {
+                toast.remove(); // Remove the toast message after 5 seconds
+            }, 10000); // 5000 milliseconds = 5 seconds
+        });
+    });
+
+</script>
+{% endif %}
+<!-- Scripts -->
+<script src="{% static 'js/login.js' %}"></script>
+<script>
+    // Function to download the PDF
+    function downloadPDF() {
+        const element = document.getElementById('preview-contenti');
+        const opt = {
+            margin: 0.5, // Adjust margin as needed
+            filename: 'TanSAF_Application.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: {
+                scale: 2,
+                useCORS: true, // Allow cross-origin images/fonts
+                logging: true, // Enable logging for debugging
+                scrollY: 0, // Start capturing from the top of the page
+                windowHeight: document.documentElement.scrollHeight, // Capture the full height of the page
+            },
+            jsPDF: {
+                unit: 'in',
+                format: 'a4',
+                orientation: 'portrait',
+            },
+            fontFaces: true, // Embed custom fonts
+        };
+
+        // Generate PDF
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function confirmSubmit() {
+    // Show confirmation dialog
+    // var isConfirmed = window.confirm("Are you sure you want to submit?");
+    var isConfirmed = window.confirm("You won't be able to edit your responses hereafter, are you sure you want to submit?");
+
+    
+    // If the user clicks "OK" (true), submit the form; otherwise, prevent submission
+    return isConfirmed;
+}
+    document.addEventListener('DOMContentLoaded', () => {
+const backToTopButton = document.getElementById('back-to-top');
+
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 100) {
+        backToTopButton.classList.add('show');
+    } else {
+        backToTopButton.classList.remove('show');
+    }
+});
+
+backToTopButton.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+});
+
+    // Function to show/hide the 'Back to Top' button based on scroll position
+    window.onscroll = function () {
+        const backToTopBtn = document.getElementById("backToTop");
+        if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+            backToTopBtn.style.display = "block";
+        } else {
+            backToTopBtn.style.display = "none";
+        }
+    };
+
+    // Function to scroll back to the top
+    function scrollToTop() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="staff-dashboard">
+    <h1>Staff Dashboard</h1>
+    
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <h2>Question Management</h2>
+            <a href="" class="btn">Manage Questions</a>
+        </div>
+        
+        <div class="dashboard-card">
+            <h2>Resource Management</h2>
+            <a href="" class="btn">Manage Resources</a>
+        </div>
+        
+        <div class="dashboard-card">
+            <h2>Chat Management</h2>
+            <!-- <a href="" class="btn">Access Chat</a> -->
+            <a href="{% url 'chat_home' %}" class="btn btn-info w-100">
+                Access Chat
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

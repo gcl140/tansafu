@@ -1,0 +1,352 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}{{ test.name }} - Question {{ question_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .test-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .test-header {
+        margin-bottom: 2rem; 
+    }
+
+    .test-header h2 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .test-header h2 {
+        color: var(--tansaf-light-blue);
+    }
+    
+    .module-progress {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        overflow-x: auto;
+        padding: 0.5rem;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .module-progress::-webkit-scrollbar {
+        height: 6px;
+    }
+    
+    .module-progress::-webkit-scrollbar-track {
+        background: var(--nav-bg);
+        border-radius: 3px;
+    }
+    
+    .module-progress::-webkit-scrollbar-thumb {
+        background: var(--card-border);
+        border-radius: 3px;
+    }
+    
+    .module-item {
+        padding: 0.75rem 1.25rem;
+        border-radius: 20px;
+        background: var(--nav-bg);
+        color: var(--body-color);
+        white-space: nowrap;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .module-item.done {
+        background: var(--bs-success-bg-subtle);
+        color: var(--bs-success);
+    }
+    
+    .module-item.active {
+        background: var(--tansaf-blue);
+        color: white;
+    }
+
+    [data-bs-theme="dark"] .module-item.active {
+        background: var(--tansaf-light-blue);
+    }
+    
+    .question-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .question-text {
+        background: var(--card-bg);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        transition: all 0.2s ease;
+    }
+
+    .question-text:hover {
+        border-color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .question-text:hover {
+        border-color: var(--tansaf-light-blue);
+    }
+    
+    .question-text h4 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .question-text h4 {
+        color: var(--tansaf-light-blue);
+    }
+    
+    .choices-container {
+        background: var(--card-bg);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid var(--card-border);
+        transition: all 0.2s ease;
+    }
+
+    .choices-container:hover {
+        border-color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .choices-container:hover {
+        border-color: var(--tansaf-light-blue);
+    }
+    
+    .choice-item {
+        display: block;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+        border: 2px solid var(--card-border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+    }
+    
+    .choice-item:hover {
+        border-color: var(--tansaf-blue);
+        background: var(--nav-bg);
+    }
+
+    [data-bs-theme="dark"] .choice-item:hover {
+        border-color: var(--tansaf-light-blue);
+    }
+    
+    .choice-item.selected {
+        background: var(--tansaf-blue);
+        border-color: var(--tansaf-blue);
+        color: white;
+    }
+
+    [data-bs-theme="dark"] .choice-item.selected {
+        background: var(--tansaf-light-blue);
+        border-color: var(--tansaf-light-blue);
+    }
+    
+    .navigation-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .question-numbers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        padding: 1rem;
+    }
+    
+    .question-number-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--nav-bg);
+        color: var(--body-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .question-number-link.active {
+        background: var(--tansaf-blue);
+        color: white;
+    }
+
+    [data-bs-theme="dark"] .question-number-link.active {
+        background: var(--tansaf-light-blue);
+    }
+    
+    .question-number-link:hover {
+        background: var(--tansaf-blue);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    [data-bs-theme="dark"] .question-number-link:hover {
+        background: var(--tansaf-light-blue);
+    }
+
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .navigation-buttons .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .test-container {
+            padding: 1rem;
+        }
+
+        .test-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .question-container {
+            grid-template-columns: 1fr;
+        }
+
+        .navigation-buttons {
+            flex-direction: column;
+        }
+
+        .navigation-buttons .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-container">
+    <div class="test-header">
+        <h2>{{ test.name }}</h2>
+        
+        <!-- Module Progress -->
+        <div class="module-progress">
+            {% for module_key, module_info in module_progress.items %}
+            <div class="module-item {% if module_info.done %}done{% endif %} {% if module_info.active %}active{% endif %}">
+                {{ module_info.name }}
+                {% if module_info.done %}<i class="fas fa-check"></i>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <p class="text-muted">{{ module_display }} - Question {{ question_number }} of {{ total_questions }}</p>
+    </div>
+
+    <div class="question-container">
+        <!-- Question Text -->
+        <div class="question-text">
+            <h4>Question {{ question_number }}</h4>
+            <p>{{ question.text }}</p>
+            {% if question.image %}
+            <img src="{{ question.image.url }}" alt="Question Image" class="img-fluid mt-3 rounded">
+            {% endif %}
+        </div>
+
+        <!-- Choices -->
+        <div class="choices-container">
+            <form method="post" action="{% url 'submit_answer' test.id %}" id="answerForm">
+                {% csrf_token %}
+                <input type="hidden" name="question_number" value="{{ question_number }}">
+                
+                {% for choice in choices %}
+                <label class="choice-item {% if previous_answer.selected_choice == choice %}selected{% endif %}">
+                    <input type="radio" name="choice" value="{{ choice.id }}" 
+                           {% if previous_answer.selected_choice == choice %}checked{% endif %}
+                           class="d-none">
+                    {{ choice.text }}
+                </label>
+                {% endfor %}
+            </form>
+        </div>
+    </div>
+
+    <div class="navigation-container">
+        <!-- Question Numbers -->
+        <div class="question-numbers">
+            {% for num in question_range %}
+            <a href="{% url 'take_sat_test' test.id %}?question={{ num }}" 
+               class="question-number-link {% if num == question_number %}active{% endif %}">
+                {{ num }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="navigation-buttons">
+            {% if has_previous %}
+            <a href="{% url 'take_sat_test' test.id %}?question={{ previous_question }}" class="btn btn-outline-primary">
+                <i class="fas fa-chevron-left"></i>
+                Previous Question
+            </a>
+            {% else %}
+            <button class="btn btn-outline-primary" disabled>
+                <i class="fas fa-chevron-left"></i>
+                Previous Question
+            </button>
+            {% endif %}
+
+            {% if has_next %}
+            <button type="submit" form="answerForm" class="btn btn-primary">
+                Next Question
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            {% else %}
+            <button type="submit" form="answerForm" class="btn btn-success">
+                Finish Test
+                <i class="fas fa-check"></i>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const choices = document.querySelectorAll('.choice-item');
+    
+    choices.forEach(choice => {
+        choice.addEventListener('click', function() {
+            // Remove selected class from all choices
+            choices.forEach(c => c.classList.remove('selected'));
+            // Add selected class to clicked choice
+            this.classList.add('selected');
+        });
+    });
+});
+</script>
+{% endblock %}

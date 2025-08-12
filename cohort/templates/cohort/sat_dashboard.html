@@ -1,0 +1,371 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}SAT Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .dashboard-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .dashboard-header h1 {
+        color: var(--tansaf-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    [data-bs-theme="dark"] .dashboard-header h1 {
+        color: var(--tansaf-light-blue);
+    }
+
+    .dashboard-section {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .section-header h2 {
+        color: var(--tansaf-light-blue);
+    }
+
+    .section-badge {
+        background: var(--tansaf-blue);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    [data-bs-theme="dark"] .section-badge {
+        background: var(--tansaf-light-blue);
+    }
+
+    .test-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .test-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .test-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .test-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .test-header h3 {
+        color: var(--tansaf-light-blue);
+    }
+
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .test-info {
+        margin-bottom: 1rem;
+    }
+
+    .test-info p {
+        margin: 0;
+    }
+
+    .progress-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .module-progress {
+        margin-bottom: 1.5rem;
+    }
+
+    .module-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .module-header span {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .module-header .score {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .module-header .score {
+        color: var(--tansaf-light-blue);
+    }
+
+    .progress {
+        height: 8px;
+        background-color: var(--nav-bg);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+        background-color: var(--tansaf-blue);
+        transition: width 0.3s ease;
+    }
+
+    [data-bs-theme="dark"] .progress-bar {
+        background-color: var(--tansaf-light-blue);
+    }
+
+    .test-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: var(--tansaf-blue);
+        margin-bottom: 1rem;
+    }
+
+    [data-bs-theme="dark"] .empty-state i {
+        color: var(--tansaf-light-blue);
+    }
+
+    .empty-state h3 {
+        margin-bottom: 0.5rem;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .empty-state h3 {
+        color: var(--tansaf-light-blue);
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .dashboard-section {
+            padding: 1rem;
+        }
+
+        .test-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>SAT Dashboard</h1>
+        <p class="text-muted">Track your SAT test progress and scores</p>
+    </div>
+
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2>Available Tests</h2>
+            <span class="section-badge">{{ available_count }}</span>
+        </div>
+
+        {% if test_data %}
+            {% for data in test_data %}
+                {% if not data.attempt.completed %}
+                    <div class="test-card">
+                        <div class="test-header">
+                            <h3>{{ data.test.name }}</h3>
+                            {% if data.deadline_passed %}
+                                <span class="badge bg-danger">Expired</span>
+                            {% elif data.not_released %}
+                                <span class="badge bg-warning">Coming Soon</span>
+                            {% elif data.is_available %}
+                                <span class="badge bg-success">Available</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="test-info">
+                            <p class="text-muted">
+                                Available until {{ data.test.deadline|date:"F j, Y" }}
+                            </p>
+                        </div>
+
+                        {% if data.attempt %}
+                            <div class="progress-section">
+                                <h4>In Progress</h4>
+                                {% for module, scores in data.module_scores.items %}
+                                    <div class="module-progress">
+                                        <div class="module-header">
+                                            <span>{{ scores.name }}</span>
+                                            <span class="score">{{ scores.percentage|floatformat:0 }}%</span>
+                                        </div>
+                                        <div class="progress">
+                                            <div class="progress-bar" role="progressbar" 
+                                                 style="width: {{ scores.percentage }}%" 
+                                                 aria-valuenow="{{ scores.percentage }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ scores.correct }} of {{ scores.total }} correct
+                                        </small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="test-actions">
+                            {% if data.attempt %}
+                                <a href="{% url 'resume_test' data.test.id %}" class="btn btn-primary">
+                                    <i class="fas fa-play"></i>
+                                    Resume Test
+                                </a>
+                            {% elif data.is_available %}
+                                <a href="{% url 'take_sat_test' data.test.id %}" class="btn btn-success">
+                                    <i class="fas fa-play"></i>
+                                    Start Test
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-lock"></i>
+                                    Not Available
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>No Tests Available</h3>
+                    <p class="text-muted">There are no SAT tests assigned to you at the moment.</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="dashboard-section">
+        <div class="section-header">
+            <h2>Completed Tests</h2>
+            <span class="section-badge">{{ completed_count }}</span>
+        </div>
+
+        {% if test_data %}
+            {% for data in test_data %}
+                {% if data.attempt.completed %}
+                    <div class="test-card">
+                        <div class="test-header">
+                            <h3>{{ data.test.name }}</h3>
+                            <span class="badge bg-success">Completed</span>
+                        </div>
+                        
+                        <div class="test-info">
+                            <p class="text-muted">
+                                Completed on {{ data.attempt.completed_at|date:"F j, Y" }}
+                            </p>
+                        </div>
+
+                        <div class="progress-section">
+                            {% for module, scores in data.module_scores.items %}
+                                <div class="module-progress">
+                                    <div class="module-header">
+                                        <span>{{ scores.name }}</span>
+                                        <span class="score">{{ scores.percentage|floatformat:0 }}%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar" 
+                                             style="width: {{ scores.percentage }}%" 
+                                             aria-valuenow="{{ scores.percentage }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ scores.correct }} of {{ scores.total }} correct
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="test-actions">
+                            <a href="{% url 'test_results' data.test.id %}" class="btn btn-outline-primary">
+                                <i class="fas fa-chart-line"></i>
+                                View Results
+                            </a>
+                            <a href="{% url 'review_sat_test' data.test.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-search"></i>
+                                Review Answers
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-trophy"></i>
+                    <h3>No Completed Tests</h3>
+                    <p class="text-muted">You haven't completed any SAT tests yet.</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

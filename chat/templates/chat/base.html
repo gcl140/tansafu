@@ -1,0 +1,372 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="shortcut icon" href="{% static 'fav-1-150x150.png' %}" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f4ff',
+                            100: '#e0e9ff',
+                            200: '#c7d7fe',
+                            300: '#a5b8fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        secondary: {
+                            50: '#fffdf2',
+                            100: '#fffae6',
+                            200: '#fff2c2',
+                            300: '#ffe999',
+                            400: '#ffd866',
+                            500: '#ffc336',
+                            600: '#e6a912',
+                            700: '#bf8b0a',
+                            800: '#996d08',
+                            900: '#735406',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            overflow-x: hidden;
+            font-weight: 500;
+        }
+
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            /* grid-template-columns: 280px 1fr; */
+            grid-template-rows: 80px 1fr;
+            grid-template-areas:
+                "sidebar header"
+                "sidebar main";
+            min-height: 100vh;
+        }
+
+        .dashboard-gridi {
+            /* display: grid; */
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 80px 1fr;
+            grid-template-areas:
+                "sidebar header"
+                "sidebar main";
+            min-height: 100vh;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main";
+                width: 0 !important;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+                top: 0;
+                left: 0;
+            }
+
+            .sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.28);
+                z-index: 0;
+            }
+
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #3730a3 0%, #312e81 50%, #1e1b4b 100%);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            background-color: #ffc336;
+            border-radius: 50%;
+            border: 2px solid #312e81;
+        }
+
+        .active-nav-item {
+            background-color: rgba(255, 195, 54, 0.1);
+            border-left: 4px solid #ffc336;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="balance w-full" style="display: flex;">
+        <div class="dashboard-grid lg:grid">
+            <!-- Sidebar -->
+            <aside class="sidebar bg-white text-gray-800 w-64 h-screen sticky top-0 z-30 shadow-lg">
+                <div class="flex flex-col h-full">
+                    <!-- Logo and Brand -->
+                    <div class="p-4 flex items-center space-x-3 border-b border-gray-200">
+                        <div
+                            class="w-10 h-10 rounded-full bg-blue-00 flex items-center justify-center text-black font-bold">
+                            <span>
+                                <img src="{% static 'fav-1-150x150.png' %}" width="40px">
+                            </span>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-xl">TanSAF</h1>
+                            <p class="text-xs text-gray-500">Classroom</p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <nav class="flex-1 px-4 py-6 space-y-2">
+                        <a href="{% url 'seniors_dashboard' %}"
+                            class="flex items-center px-4 py-2 rounded-lg bg-blue-100 text-blue-600 font-medium">
+                            <i class="fas fa-tachometer-alt mr-3"></i>
+                            Dashboard
+                        </a>
+
+                        <a href="#" class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-gray-700 group">
+                            <i class="fas fa-tasks mr-3 text-blue-400 group-hover:text-blue-500"></i>
+                            <span>Assignments</span>
+                            <span class="ml-auto bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">3 New</span>
+                        </a>
+
+                        <a href="#" class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-gray-700 group">
+                            <i class="fas fa-file-alt mr-3 text-blue-400 group-hover:text-blue-500"></i>
+                            Applications
+                        </a>
+
+                        <a href="{% url 'resources' %}" class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-gray-700 group">
+                            <i class="fas fa-book mr-3 text-blue-400 group-hover:text-blue-500"></i>
+                            Resources
+                        </a>
+
+                        <a href="{% url 'chat_home' %}" class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-gray-700 group">
+                            <i class="fas fa-comments mr-3 text-blue-400 group-hover:text-blue-500"></i>
+                            <span>Chat Room</span>
+                            <!-- <span class="ml-auto bg-yellow-400 text-black text-xs px-2 py-0.5 rounded-full">5+</span> -->
+                        </a>
+
+                        <!-- My Courses -->
+                        <div class="pt-6">
+                            <p class="text-xs text-gray-400 uppercase tracking-wide mb-2">My Courses</p>
+                            <a href="#"
+                                class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-sm text-gray-700 group">
+                                <i class="fas fa-circle mr-3 text-green-400 text-xs"></i>
+                                Mathematics 101
+                            </a>
+                            <a href="#"
+                                class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-sm text-gray-700 group">
+                                <i class="fas fa-circle mr-3 text-blue-400 text-xs"></i>
+                                Computer Science
+                            </a>
+                            <a href="#"
+                                class="flex items-center px-4 py-2 rounded-lg hover:bg-blue-50 text-sm text-gray-700 group">
+                                <i class="fas fa-circle mr-3 text-purple-400 text-xs"></i>
+                                Physics
+                            </a>
+                        </div>
+                    </nav>
+
+                    <!-- Bottom Section -->
+                    <div class="p-4 border-t border-gray-200">
+                        <div class="flex items-center space-x-3">
+                            <!-- <img src="https://randomuser.me/api/portraits/women/43.jpg" alt="User" -->
+                            <img src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}https://randomuser.me/api/portraits/women/43.jpg{% endif %}" alt="User"
+                                class="w-10 h-10 rounded-full ring-2 ring-blue-300">
+                            <div>
+                                <p class="text-sm font-semibold">{{user.get_full_name}} </p>
+                                <p class="text-xs text-gray-500">{{user.cohort_type}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+        <!-- Main Content -->
+        <div class="dashboard-gridi w-full">
+            <!-- Header -->
+            <header class="bg-white shadow-sm grid-area-header sticky top-0 z-30 p-4">
+                <div class="flex items-center justify-between h-full px-6">
+                    <!-- Mobile Menu Button -->
+                    <button class="lg:hidden text-gray-500 focus:outline-none" id="menu-toggle">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+
+                    <!-- Search Bar -->
+                    <div class="hidden md:flex items-center bg-gray-100 rounded-lg px-4 py-2 flex-1 max-w-2xl mx-6">
+                        <i class="fas fa-search text-gray-500 mr-2"></i>
+                        <input type="text" placeholder="Search assignments, resources..."
+                            class="bg-transparent border-none focus:outline-none w-full">
+                    </div>
+
+                    <!-- Right Side Icons -->
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-500 hover:text-primary-600 relative">
+                            <i class="fas fa-bell text-xl"></i>
+                            {% if notifications %}
+                            <span class="notification-dot"></span>
+                            {% endif %}
+                        </button>
+                        <button class="p-2 text-gray-500 hover:text-primary-600">
+                            <i class="fas fa-envelope text-xl"></i>
+                        </button>
+                        <button class="p-2 text-gray-500 hover:text-primary-600">
+                            <i class="fas fa-calendar-alt text-xl"></i>
+                        </button>
+
+                        <!-- User Dropdown -->
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" class="flex items-center space-x-2 focus:outline-none">
+                                <img src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}https://randomuser.me/api/portraits/women/43.jpg{% endif %}" alt="User"
+                                class="w-8 h-8 rounded-full">
+                                <span class="hidden md:inline text-sm font-medium">{{user.first_name}}</span>
+                                <i class="fas fa-chevron-down text-xs hidden md:inline"></i>
+                            </button>
+
+                            <div x-show="open" @click.away="open = false"
+                                class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200"
+                                x-transition:enter="transition ease-out duration-100"
+                                x-transition:enter-start="transform opacity-0 scale-95"
+                                x-transition:enter-end="transform opacity-100 scale-100"
+                                x-transition:leave="transition ease-in duration-75"
+                                x-transition:leave-start="transform opacity-100 scale-100"
+                                x-transition:leave-end="transform opacity-0 scale-95">
+                                <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Help
+                                    Center</a>
+                                <div class="border-t border-gray-200"></div>
+                                <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+<!-- TOAST MESSAGES -->
+  {% if messagees %}
+  <div class="toast-message">
+    <div class="fixed top-6 right-6 space-y-3 z-50">
+      {% for message in messagees %}
+        <!-- <div class="bg-white border-gray-900 relative glass-effect rounded-lg overflow-hidden min-w-80 max-w-sm"> -->
+            <div class="bg-white border border-2 border-gray-500 relative glass-effect rounded-lg overflow-hidden min-w-80 max-w-sm">
+
+          <div class="p-4 flex items-start">
+            <div class="flex-shrink-0">
+              {% if message.tags == 'success' %}
+                <i class="fas fa-check-circle text-green-400 text-xl mr-3"></i>
+              {% elif message.tags == 'error' %}
+                <i class="fas fa-exclamation-circle text-red-400 text-xl mr-3"></i>
+              {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle text-yellow-400 text-xl mr-3"></i>
+              {% else %}
+                <i class="fas fa-info-circle text-blue-400 text-xl mr-3"></i>
+              {% endif %}
+            </div>
+            <div class="flex-grow">
+              <p class="text-sm">{{ message }}</p>
+            </div>
+            <button type="button" class="ml-4 text-gray-400 hover:text-black" onclick="this.parentElement.parentElement.remove()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="h-1 w-full bg-gradient-to-r from-secondary-dark to-secondary-light"></div>
+        </div>
+      {% endfor %}
+    </div>
+    </div>
+  {% endif %}
+
+    <script>
+        // Toggle mobile sidebar
+        document.getElementById('menu-toggle').addEventListener('click', function () {
+            document.body.classList.toggle('sidebar-open');
+        });
+
+        // Close sidebar when clicking overlay
+        document.getElementById('sidebar-overlay').addEventListener('click', function () {
+            document.body.classList.remove('sidebar-open');
+        });
+
+        // Initialize Alpine.js for dropdown functionality
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('dropdown', () => ({
+                open: false,
+                toggle() {
+                    this.open = !this.open
+                }
+            }))
+        });
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            const messages = document.querySelectorAll('.toast-message');
+            messages.forEach(message => {
+                setTimeout(() => {
+                    message.style.animation = 'slideOut 0.3s ease-out forwards';
+                    setTimeout(() => message.remove(), 300);
+                }, 5000);
+            });
+        });
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</body>
+
+</html>
+
+    {% block extra_js %}{% endblock %}

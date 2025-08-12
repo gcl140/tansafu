@@ -1,0 +1,123 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Add Inspire Story - Alumni Portal{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+        <!-- Form Card -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden border border-blue-100">
+            <!-- Card Header -->
+            <div class="bg-gradient-to-r from-blue-800 to-purple-700 px-6 py-4">
+                <h2 class="text-2xl font-bold text-center text-white">
+                    <i class="fas fa-lightbulb mr-2"></i>Add Inspire Story
+                </h2>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-6 sm:p-8">
+                <form method="post" enctype="multipart/form-data" class="space-y-6">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="space-y-2">
+
+                        {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="flex items-center space-x-3">
+                            {{ field|add_class:"h-5 w-5 text-yellow-600 border-gray-300 rounded focus:ring-yellow-500"}}
+                            <label for="{{ field.id_for_label }}" class="text-sm font-medium text-gray-700">
+                                <i class="fas fa-bullhorn mr-1 text-yellow-500"></i>{{ field.label }} (Make my post public)
+                            </label>
+                        </div>
+                        {% else %}
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                            {% if field.name == 'title' %}
+                            <i class="fas fa-heading mr-1 text-yellow-500"></i>
+                            {% elif field.name == 'description' %}
+                            <i class="fas fa-align-left mr-1 text-yellow-500"></i>
+                            {% elif field.name == 'achievement_date' %}
+                            <i class="fas fa-calendar-day mr-1 text-yellow-500"></i>
+                            {% elif field.name == 'image' %}
+                            <i class="fas fa-image mr-1 text-yellow-500"></i>
+                            {% else %}
+                            <i class="fas fa-tag mr-1 text-yellow-500"></i>
+                            {% endif %}
+                            {{ field.label }}
+                        </label>
+                        {% endif %}
+
+                        {% if field.errors %}
+                        <div class="text-red-600 text-sm">
+                            {% for error in field.errors %}
+                            <p><i class="fas fa-exclamation-circle mr-1"></i>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if field.field.widget.input_type == "file" %}
+                        {{ field|add_class:"block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-l-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 p-2 border-2 border-gray-100" }}
+                        {% elif field.field.widget.input_type == "textarea" %}
+                        {{ field|add_class:"mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 resize-y p-2" }}
+                        {% elif field.field.widget.input_type == "date" %}
+                        {{ field|add_class:"block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500 p-2" }}
+                        {% elif field.field.widget.input_type != "checkbox" %}
+                        {{ field|add_class:"mt-1 block w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 p-2" }}
+                        {% endif %}
+
+                        {% if field.help_text %}
+                        <p class="text-xs text-gray-500">
+                            <i class="fas fa-info-circle mr-1 text-blue-400"></i>{{ field.help_text }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+
+
+                    <!-- Form Actions -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                        <button type="submit"
+                            class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-blue-900 font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center">
+                            <i class="fas fa-plus-circle mr-2"></i>Add Story
+                        </button>
+                        <a href="{% url 'profile_detail' user.alumni_profile.pk %}"
+                            class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_css %}
+<style>
+    /* Custom styling for form inputs */
+    textarea {
+        min-height: 150px;
+    }
+
+    /* Style file inputs to match other inputs */
+    input[type="file"]::file-selector-button {
+        @apply bg-blue-50 text-blue-700 font-medium py-2 px-4 border border-blue-200 rounded-l-md;
+        @apply hover:bg-blue-100;
+    }
+
+    input[type="file"] {
+        @apply block w-full text-sm text-gray-500;
+        @apply file:mr-4 file:py-2 file:px-4;
+        @apply file:rounded-l-md file:border-0;
+        @apply file:text-sm file:font-semibold;
+        @apply file:bg-blue-50 file:text-blue-700;
+        @apply hover:file:bg-blue-100;
+    }
+
+    /* Date input styling */
+    input[type="date"] {
+        @apply block w-full rounded-md border-gray-300 shadow-sm focus:border-yellow-500 focus:ring-yellow-500;
+    }
+</style>
+{% endblock %}
+{% endblock %}

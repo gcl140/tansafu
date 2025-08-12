@@ -1,0 +1,159 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+{% block title %}Alumni Profiles -
+Alumni Portal{% endblock %}
+
+{% block content %}
+<main class="min-h-screen bg-gradient-to-b from-blue-100 to-purple-200 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header Section -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-extrabold text-yellow-500 mb-2">Alumni Profiles</h1>
+            <p class="text-lg text-blue-500">Connecting our community of achievers</p>
+        </div>
+
+        <!-- Alumni Cards Grid -->
+        {% if profiles %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for profile in profiles %}
+            <div
+                class="rounded-lg overflow-hidden shadow-lg transition-all duration-300 hover:scale-10 hover:shadow-xl bg-blue-100 border border-blue-200 relative">
+                <!-- Profile Image with University Badge -->
+                <div class="relative">
+                    {% if profile.profile_picture %}
+                    <div class="h-48 w-full overflow-hidden">
+                        <img src="{{ profile.profile_picture.url }}" alt="{{ profile.user.get_full_name }}"
+                            class="w-full h-full object-cover">
+                    </div>
+                    {% else %}
+                    <div class="h-48 w-full bg-blue-700 flex items-center justify-center">
+                        <i class="fas fa-smile text-blue-400 text-4xl mx-auto"></i>
+
+                    </div>
+                    {% endif %}
+
+                    <!-- University Badge -->
+                    <div
+                        class="absolute -bottom-6 right-4 w-12 h-12 rounded-full border-2 border-yellow-500 bg-blue-900 flex items-center justify-center shadow-lg">
+                        {% if profile.university %}
+                        {% with university_name=profile.university|lower|cut:" "|cut:"."|cut:"&"|cut:"'"|cut:"-" %}
+                        <img src="{% static 'images/university_logos/'|add:university_name|add:'.png' %}"
+                            alt="{{ profile.university }}" class="w-8 h-8 object-contain"
+                            onerror="this.onerror=null; this.src='{% static 'images/university_logos/default.png' %}'">
+                        {% endwith %}
+                        {% else %}
+                        <!-- Default University Icon -->
+                        <i class="fas fa-user-circle text-blue-400 text-6xl"></i>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-6 pt-8"> <!-- Added pt-8 to account for badge overlap -->
+                    <h3 class="text-xl font-bold text-gray-600 mb-1 uppercase">
+                        <a href="{% url 'profile_detail' profile.pk %}">
+                            {{ profile.user.get_full_name }}
+                        </a>
+                    </h3>
+                    <p class="text-yellow-600 font-medium mb-2">
+                        <!-- {{ profile.university }} {{ profile.year_accepted|add:"4"|slice:"2:" }}' -->
+                        {{ profile.university }} {{ profile.display_year }}'
+
+                        <br>
+                        <!-- <span class="text-blue-300">Class of {{ profile.year_accepted }}</span> -->
+                    </p>
+
+                    {% if profile.bio %}
+                    <p class="text-gray-500 mb-4 line-clamp-1 text-sm italic">{{ profile.bio }}</p>
+                    {% endif %}
+
+                    <!-- Profile Links with Icons -->
+                    <div class="flex justify-between items-center mt-4">
+                        <!-- Social Links -->
+                        <div class="flex space-x-3">
+                            {% if profile.instagram_url %}
+                            <a href="https://instagram.com/{{ profile.instagram_url }}" target="_blank"
+                                class="text-gray-600 hover:text-gray-800 transition-colors" title="Instagram">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.twitter_url %}
+                            <a href="{{ profile.twitter_url }}" target="_blank"
+                                class="text-gray-600 hover:text-gray-800 transition-colors" title="Twitter">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.facebook_url %}
+                            <a href="{{ profile.facebook_url }}" target="_blank"
+                                class="text-gray-600 hover:text-gray-800 transition-colors" title="Facebook">
+                                <i class="fab fa-facebook text-xl"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.linkedin_url %}
+                            <a href="{{ profile.linkedin_url }}" target="_blank"
+                                class="text-gray-600 hover:text-gray-800 transition-colors" title="LinkedIn">
+                                <i class="fab fa-linkedin text-xl"></i>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.whatsapp_url %}
+                            <a href="https://wa.me/{{ profile.whatsapp_url }}" target="_blank"
+                                class="text-gray-600 hover:text-gray-800 transition-colors" title="WhatsApp">
+                                <i class="fab fa-whatsapp text-xl"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        <!-- View Profile Link as Icon -->
+                        <a href="{% url 'profile_detail' profile.pk %}"
+                            class="text-yellow-500 hover:text-yellow-600 transition-colors" title="View Full Profile">
+                            <i class="fas fa-user-circle text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="bg-blue-800 rounded-lg p-8 text-center border border-blue-700">
+            <i class="fas fa-clipboard text-yellow-400 text-xl"></i>
+
+            <h3 class="mt-2 text-lg font-medium text-yellow-400">No alumni profiles yet</h3>
+            <p class="mt-1 text-blue-200">Be the first to create your alumni profile!</p>
+        </div>
+        {% endif %}
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="mt-12 flex justify-center">
+            <nav class="flex items-center space-x-2">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}"
+                    class="px-3 py-1 rounded-md bg-blue-700 text-yellow-400 hover:bg-blue-600 transition">
+                    &laquo; Previous
+                </a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                <a href="?page={{ num }}"
+                    class="px-3 py-1 rounded-md {% if page_obj.number == num %}bg-yellow-500 text-blue-900 font-bold{% else %}bg-blue-700 text-yellow-400 hover:bg-blue-600{% endif %} transition">
+                    {{ num }}
+                </a>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}"
+                    class="px-3 py-1 rounded-md bg-blue-700 text-yellow-400 hover:bg-blue-600 transition">
+                    Next &raquo;
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

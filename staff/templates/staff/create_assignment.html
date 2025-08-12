@@ -1,0 +1,53 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}Create Assignment{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-6 rounded shadow mt-6">
+    <h2 class="text-2xl font-bold mb-4 text-gray-800">Create Assignment</h2>
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <div class="space-y-4">
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <p class="text-xs text-gray-500">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <p class="text-sm text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <h3 class="text-xl font-semibold mt-6 text-gray-700">Questions</h3>
+        <div class="space-y-4">
+            {{ formset.management_form }}
+            {% for form in formset %}
+                <div class="border p-4 rounded-lg bg-gray-50 space-y-2">
+                    {% for field in form.visible_fields %}
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <p class="text-xs text-gray-500">{{ field.help_text }}</p>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <p class="text-sm text-red-600">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            Create Assignment
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'staff/besa.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Tansafu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<!-- <style></style> -->
+{% endblock %}
+
+{% block content %}
+            <div class="container">
+                <main class="content">
+                    <div class="container ">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="card">
+                                        <div class="card-body bg-primary text-white mailbox-widget pb-0">
+                                            <h2 class="text-white pb-3">Your Inbox</h2>
+                                            <ul class="nav nav-tabs custom-tab border-bottom-0 mt-4" id="myTab"
+                                                role="tablist">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" id="inbox-tab" data-toggle="tab"
+                                                        aria-controls="inbox" href="#inbox" role="tab"
+                                                        aria-selected="true">
+                                                        <span class="d-block d-md-none"><i class="ti-email"></i></span>
+                                                        <span class="d-none d-md-block"> INBOX</span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="tab-content" id="myTabContent">
+                                            <div class="tab-pane fade active show" id="inbox"
+                                                aria-labelledby="inbox-tab" role="tabpanel">
+                                                <div>
+                                                    <div class="row p-4 no-gutters align-items-center">
+                                                        <div class="col-sm-12 col-md-6">
+                                                            <h3 class="font-light mb-0"><i class="ti-email mr-2"></i>{{chat_rooms|length }} chat rooms</h3>
+                                                        </div>
+                                                        <div class="col-sm-12 col-md-6">
+                                                            <ul class="list-inline dl mb-0 float-left float-md-right">
+                                                                <li class="list-inline-item text-info mr-3">
+
+                                                                    <button class="create-room-btn" data-bs-toggle="modal" data-bs-target="#createRoomModal">
+                                                                        <i class="fas fa-plus"></i>
+                                                                    </button>
+                                                                </li>
+
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Mail list-->
+                                                    <div class="table-responsive">
+                                                        <table
+                                                            class="table email-table no-wrap table-hover v-middle mb-0 font-14">
+                                                            <thead>
+                                                                <!-- <th>Check</th> -->
+                                                                <!-- <th>Room no.</th> -->
+                                                                <th>Profile Pic</th>
+                                                                <th>Room Name</th>
+                                                                <th>Cohorts no.</th>
+
+                                                            </thead>
+                                                            <tbody>
+                                                                <!-- row -->
+                                                                {% for room in chat_rooms %}
+                                                                <tr>
+                                                                    <!-- label -->
+                                                                    
+                                                                    <!-- star -->
+
+                                                                    <td class="pl-3">
+                                                                        <div class="custom-control custom-checkbox">
+                                                                            <img
+                          src="{% if room.chat_profile_picture %}{{ room.chat_profile_picture.url }}{% else %}{% static 'img/default-profile.jpg' %}{% endif %}"
+                          alt="{{ room.name }}" class="avatar-img rounded-circle" style="width: 45px; height: 45px;" />
+                                                                        </div>
+                                                                    </td>
+                                                                    <td>
+                                                                        <span class="mb-0 text-muted">
+                                                                    <a href="{% url 'chat_room' room.id %}" class="linki">
+
+                                                                            {{ room.name}}
+                                                                    </a>
+                                                                        </span>
+                                                                    </td>
+                                                                    <!-- Message -->
+                                                                    <td>
+                                                                        <a class="link" href="javascript: void(0)">
+                                                                            <!-- <span class="badge badge-pill text-white font-medium badge-danger mr-2">Work</span> -->
+                                                                            <span class="text-dark">{{room.participants.count }}
+                                                                                Cohorts</span>
+                                                                        </a>
+                                                                    </td>
+                                                                    <!-- Attachment -->
+                                                                    <!-- <td><i class="fa fa-paperclip text-muted"></i></td> -->
+                                                                    <!-- Time -->
+                                                                    <!-- <td class="text-muted">May 13</td> -->
+                                                                </tr>
+                                                                {% empty %}
+                                                                <div class="text-center text-muted">
+                                                                    <i class="fas fa-comments fa-3x mb-3"></i>
+                                                                    <p>No chat rooms available. Create one to get
+                                                                        started!</p>
+                                                                </div>
+                                                                {% endfor %}
+                                                                <!-- row -->
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Create Room Modal -->
+                        <div class="modal fade" id="createRoomModal" tabindex="-1" aria-labelledby="createRoomModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="POST" action="{% url 'create_room' %}" enctype="multipart/form-data">  <!-- Ensure form supports file uploads -->
+                                        {% csrf_token %}
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="createRoomModalLabel">Create New Chat Room</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label for="roomName" class="form-label">Room Name</label>
+                                                <input type="text" class="form-control" id="roomName" name="room_name" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="participants" class="form-label">Select Participants</label>
+                                                <select class="form-select" id="participants" name="participants" multiple required>  <!-- Update name to 'participants' -->
+                                                    {% for user in users %}
+                                                        <option value="{{ user.id }}">{{ user.get_full_name|default:user.email }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="roomPic" class="form-label">Profile Picture</label>
+                                                <input type="file" class="form-control" id="roomPic" name="room_pic">  <!-- Update input type for file upload -->
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            <button type="submit" class="btn btn-primary">Create Room</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+{% endblock %}

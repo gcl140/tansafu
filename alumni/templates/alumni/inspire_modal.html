@@ -1,0 +1,24 @@
+<div class="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center z-50">
+  <div class="bg-white p-6 rounded-lg w-full max-w-md relative">
+    <form method="post" enctype="multipart/form-data" hx-post="{% url 'inspire_story_create' %}" hx-target="#inspirations-list" hx-swap="beforeend">
+      {% csrf_token %}
+      
+      <div id="image-fields">
+        {% include 'partials/image_input.html' %}
+      </div>
+
+      <button type="button" 
+              class="mt-2 text-blue-600 text-sm" 
+              hx-get="{% url 'add_image_field' %}" 
+              hx-target="#image-fields" 
+              hx-swap="beforeend">
+        + Add Image
+      </button>
+
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="submit" class="bg-yellow-600 text-white px-4 py-2 rounded">Upload</button>
+        <button type="button" class="bg-gray-300 px-4 py-2 rounded" onclick="document.getElementById('modal-content').innerHTML = ''">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,230 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}TansaChat{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .chat-header {
+        margin-bottom: 2rem;
+    }
+
+    .chat-header h1 {
+        color: var(--tansaf-blue);
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    [data-bs-theme="dark"] .chat-header h1 {
+        color: var(--tansaf-light-blue);
+    }
+
+    .chat-rooms {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .chat-room-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .chat-room-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--tansaf-blue);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    [data-bs-theme="dark"] .chat-room-card:hover {
+        border-color: var(--tansaf-light-blue);
+    }
+
+    .chat-room-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .chat-room-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--tansaf-blue);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    [data-bs-theme="dark"] .chat-room-icon {
+        background: var(--tansaf-light-blue);
+    }
+
+    .chat-room-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .chat-room-meta {
+        color: var(--body-color);
+        opacity: 0.7;
+        font-size: 0.9rem;
+    }
+
+    .chat-room-actions {
+        margin-top: 1rem;
+    }
+
+    .btn-chat {
+        width: 100%;
+        padding: 0.75rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-chat:hover {
+        transform: translateY(-2px);
+    }
+
+    .create-room-btn {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--tansaf-blue);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    [data-bs-theme="dark"] .create-room-btn {
+        background: var(--tansaf-light-blue);
+    }
+
+    .create-room-btn:hover {
+        transform: scale(1.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <div class="chat-header">
+        <h1>TansaChat</h1>
+        <p class="text-muted">Connect with other students and share knowledge</p>
+    </div>
+
+    <div class="chat-rooms">
+        {% for room in chat_rooms %}
+        <div class="chat-room-card">
+            <div class="chat-room-header">
+                <div class="chat-room-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div>
+                    <h5 class="chat-room-title">{{ room.name }}</h5>
+                    <div class="chat-room-meta">
+                        {{ room.participants.count }} participants
+                    </div>
+                </div>
+            </div>
+            <div class="chat-room-actions">
+                <a href="{% url 'chat_room' room.id %}" class="btn btn-primary btn-chat">
+                    <i class="fas fa-comment"></i>
+                    Join Chat
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted">
+            <i class="fas fa-comments fa-3x mb-3"></i>
+            <p>No chat rooms available. Create one to get started!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button class="create-room-btn" data-bs-toggle="modal" data-bs-target="#createRoomModal">
+        <i class="fas fa-plus"></i>
+    </button>
+</div>
+
+<!-- Create Room Modal -->
+<!-- Create Room Modal -->
+<div class="modal fade" id="createRoomModal" tabindex="-1" aria-labelledby="createRoomModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'create_room' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createRoomModalLabel">Create New Chat Room</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="roomName" class="form-label">Room Name</label>
+                        <input type="text" class="form-control" id="roomName" name="room_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="participants" class="form-label">Select Participants</label>
+                        <select class="form-select" id="participants" name="participants" multiple required>
+                            {% for user in users %}
+                                <option value="{{ user.id }}">{{ user.get_full_name|default:user.email }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Create Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('createRoomForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    fetch('{% url "create_room" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,503 @@
+<div class="max-w-4xl mx-auto bg-white rounded-xl overflow-hidden">
+    <!-- Calendar Header -->
+    <div class="bg-blue-600 text-white p-4 md:p-6 flex justify-between items-center">
+        <h2 class="text-xl md:text-2xl font-bold" id="calendar-title">November 2023</h2>
+        <div class="flex items-center space-x-2">
+            <button id="prev-month" class="p-2 rounded-full hover:bg-blue-700 transition-colors">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button id="today" class="px-3 py-1 text-sm bg-blue-500 hover:bg-blue-700 rounded-md transition-colors">
+                Today
+            </button>
+            <button id="next-month" class="p-2 rounded-full hover:bg-blue-700 transition-colors">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Weekday Headers -->
+    <div class="grid grid-cols-7 bg-gray-100 text-sm text-gray-600 font-medium text-center py-2">
+        <div>Sun</div>
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+    </div>
+
+    <!-- Calendar Days Grid -->
+    <div class="grid grid-cols-7 gap-px bg-gray-200" id="calendar-days">
+        <!-- Days will be populated by JavaScript -->
+    </div>
+</div>
+
+<!-- Event Modal -->
+<div id="event-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 hidden transition-opacity duration-200">
+    <div id="modal-content"
+        class="w-full max-w-lg bg-white rounded-2xl shadow-xl transform scale-100 opacity-100 transition-all duration-300">
+
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">Add New Event</h3>
+            <button id="close-modal" class="text-gray-400 hover:text-gray-600 transition">
+                <i class="fas fa-times text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <form id="event-form" method="post" action="{% url 'add_event' %}" class="px-6 py-5 space-y-5">
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div>
+                <label for="id_title" class="block text-sm font-medium text-gray-700 mb-1">Event Title</label>
+                <input type="text" id="id_title" name="title" required
+                    class="form-input w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-400 p-2"
+                    placeholder="Enter event title">
+            </div>
+
+            <!-- Date Fields -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="id_start_date" class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                    <input type="datetime-local" id="id_start_date" name="start_date" required
+                        class="form-input w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 p-2">
+                </div>
+                <div>
+                    <label for="id_end_date" class="block text-sm font-medium text-gray-700 mb-1">End Date
+                        (optional)</label>
+                    <input type="datetime-local" id="id_end_date" name="end_date"
+                        class="form-input w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 p-2">
+                </div>
+            </div>
+
+            <!-- Type -->
+            <div>
+                <label for="id_event_type" class="block text-sm font-medium text-gray-700 mb-1">Event Type</label>
+                <select id="id_event_type" name="event_type" required
+                    class="form-select w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                    <option value="" disabled selected>Select event type</option>
+                    <option value="exam">Exam</option>
+                    <option value="assignment">Assignment</option>
+                    <option value="project">Project</option>
+                    <option value="meeting">Meeting</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label for="id_description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea id="id_description" name="description" rows="3" placeholder="Add event details..."
+                    class="form-textarea w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 placeholder-gray-400 p-2"></textarea>
+            </div>
+
+            <!-- Public (Only Staff) -->
+            {% if request.user.is_staff %}
+            <div class="flex items-center space-x-2">
+                <input type="checkbox" id="id_is_public" name="is_public" value="True"
+                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                <label for="id_is_public" class="text-sm text-gray-700">Make event public</label>
+            </div>
+            {% endif %}
+
+            <!-- Participants -->
+            <div id="participants-container">
+                <label for="id_participants" class="block text-sm font-medium text-gray-700 mb-1">Participants</label>
+                <select id="id_participants" name="participants" multiple
+                    class="form-multiselect w-full rounded-md border-gray-300 focus:ring-blue-500 focus:border-blue-500 min-h-[44px]">
+                    {% if request.user.is_staff %}
+                    {% for user in user_list %}
+                    <option value="{{ user.id }}" class="text-xs text-gray-400">
+                        {{ user.get_full_name|default:user.username }} - {{ user.email }}
+                    </option>
+                    {% endfor %}
+                    {% else %}
+                    <option value="{{ request.user.id }}" selected class="text-xs text-gray-400">
+                        {{ request.user.get_full_name|default:request.user.username }} - {{ request.user.email }}
+                    </option>
+                    {% endif %}
+                </select>
+
+                <p class="mt-1 text-xs text-gray-500">Hold Ctrl (Windows) or Cmd (Mac) to select multiple.</p>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end space-x-3 pt-2">
+                <button type="button" id="cancel-event"
+                    class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="px-5 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition shadow">
+                    Save Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- View Events Modal -->
+<div id="view-events-modal"
+    class="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+        <div class="flex justify-between items-center mb-4">
+            <!-- <h3 class="text-lg font-semibold">Events on this day</h3> -->
+            <h3 id="view-events-date-heading" class="text-lg font-semibold">Events on this day</h3>
+
+            <button onclick="closeViewEventsModal()" class="text-gray-500 hover:text-gray-700 text-lg">X</button>
+        </div>
+        <div id="view-events-modal-body" class="space-y-3"></div>
+    </div>
+</div>
+
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Current date information
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+
+        // DOM elements
+        const calendarDays = document.getElementById('calendar-days');
+        const calendarTitle = document.getElementById('calendar-title');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const todayBtn = document.getElementById('today');
+        const eventModal = document.getElementById('event-modal');
+        const eventForm = document.getElementById('event-form');
+        const closeModalBtn = document.getElementById('close-modal');
+        const cancelEventBtn = document.getElementById('cancel-event');
+
+        // Function to fetch events from server
+        async function fetchEvents(year, month) {
+            try {
+                const response = await fetch(`/api/events/?year=${year}&month=${month + 1}`);
+                if (!response.ok) throw new Error('Failed to fetch events');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching events:', error);
+                return [];
+            }
+        }
+
+        // Initialize calendar
+        async function initCalendar() {
+            await renderCalendar(currentMonth, currentYear);
+        }
+
+        // Format date as YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Get color based on event type
+        function getEventColor(eventType) {
+            const colors = {
+                'exam': 'bg-red-100 text-red-800',
+                'assignment': 'bg-yellow-100 text-yellow-800',
+                'project': 'bg-green-100 text-green-800',
+                'meeting': 'bg-blue-100 text-blue-800',
+                'other': 'bg-purple-100 text-purple-800'
+            };
+            return colors[eventType] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Get status indicator class
+        function getStatusClass(status) {
+            return {
+                'upcoming': 'ring-2 ring-blue-500',
+                'far': 'ring-1 ring-gray-300',
+                'past': 'opacity-70'
+            }[status] || '';
+        }
+
+        // Render calendar for specific month and year
+        async function renderCalendar(month, year) {
+            // Update calendar title
+            calendarTitle.textContent = `${getMonthName(month)} ${year}`;
+
+            // Clear previous days
+            calendarDays.innerHTML = '';
+
+            // Get first day of month and total days in month
+            const firstDay = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Get day of week for first day (0-6 where 0 is Sunday)
+            const startDay = firstDay.getDay();
+
+            // Get days from previous month to show
+            const prevMonthDays = new Date(year, month, 0).getDate();
+
+            // Get today's date for highlighting
+            const today = new Date();
+            const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+
+            // Fetch events for this month
+            const events = await fetchEvents(year, month);
+
+            // Create calendar days
+            let dayCount = 1;
+            let nextMonthDay = 1;
+
+            // We need 6 rows to cover all possible month configurations
+            for (let i = 0; i < 42; i++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'bg-white relative flex justify-center items-center min-h-[60px] md:min-h-[100px] p-1 md:p-2 flex-col';
+
+                // Days from previous month
+                if (i < startDay) {
+                    const prevDay = prevMonthDays - (startDay - i - 1);
+                    dayElement.innerHTML = `<div class="text-right text-gray-400">${prevDay}</div><div class="flex-1"></div>`;
+                    dayElement.classList.add('bg-gray-50');
+                }
+                // Days in current month
+                else if (dayCount <= daysInMonth) {
+                    const date = new Date(year, month, dayCount);
+                    const dateKey = formatDate(date);
+                    const dayEvents = events.filter(event => event.date === dateKey);
+
+                    // Base classes for day
+                    let dayClasses = ['relative'];
+                    if (isCurrentMonth && dayCount === today.getDate()) {
+                        dayClasses.push(
+                            'bg-orange-100',     // subtle background highlight
+                            'ring-2',
+                            'ring-orange-500',
+                            'rounded-xl',        // softer, more modern rounded edges
+                            'shadow-md',         // light elevation effect
+                            'text-orange-800',   // emphasize text color
+                            'font-semibold',
+                            'md:p-4',
+                            'p-2'
+                        );
+
+                    }
+
+                    // Add indicator dot if day has events
+                    if (dayEvents.length > 0) {
+                        dayClasses.push('has-events');
+                    }
+
+                    dayElement.innerHTML = `
+        ${dayEvents.length > 0 ? '<span class="absolute top-2 md:top-4 right-4 md:w-3 md:h-3 w-1.5 h-1.5 shadow-lg bg-yellow-400 rounded-full z-10"></span>' : ''}
+        <div class="text-right ${dayClasses.join(' ')}">
+            ${dayCount}
+        </div>
+    `;
+
+                    // Add events for this day in hidden container (optional)
+                    if (dayEvents.length > 0) {
+                        const eventsContainer = document.createElement('div');
+                        eventsContainer.className = 'hidden flex-1 overflow-y-auto mt-1 space-y-1';
+
+                        dayEvents.forEach(event => {
+                            const eventElement = document.createElement('div');
+                            eventElement.className = `hidden text-xs p-1 rounded truncate ${getEventColor(event.event_type)} ${getStatusClass(event.status)}`;
+                            eventElement.textContent = event.title;
+                            eventElement.dataset.eventId = event.id;
+                            eventsContainer.appendChild(eventElement);
+                        });
+
+                        dayElement.appendChild(eventsContainer);
+                    } else {
+                        // Add empty space to maintain consistent height
+                        dayElement.innerHTML += '<div class="flex-1 hidden"></div>';
+                    }
+
+                    // Attach click event to fetch events dynamically and open modal
+                    dayElement.addEventListener('click', async function () {
+                        try {
+                            const response = await fetch(`/api/eventss/?date=${dateKey}`);
+                            if (!response.ok) throw new Error('Failed to fetch events');
+
+                            const eventsForDay = await response.json();
+                            console.log('Events for date:', dateKey, eventsForDay);
+
+                            if (eventsForDay.length > 0) {
+                                const eventListHtml = eventsForDay.map(e => `
+                                <div class="p-4 mb-3 rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
+  <div class="flex justify-between items-start mb-1">
+    <h4 class="text-base font-semibold text-gray-800">${e.title}</h4>
+    <span class="text-xs font-medium text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded">${e.type}</span>
+  </div>
+  <p class="text-sm text-gray-600 mb-2">${e.description}</p>
+  <div class="flex justify-between text-xs text-gray-500">
+    <span>${e.startingdate} – ${e.date}</span>
+    <span class="italic uppercase">${e.status || ''}</span>
+  </div>
+</div>
+
+                `).join('');
+
+                                const modalBody = document.getElementById('view-events-modal-body');
+                                modalBody.innerHTML = eventListHtml + `
+                    <div class="mt-4 text-right">
+                        <button id="add-new-from-view" class="text-blue-600 hover:underline text-sm">+ Add another event</button>
+                    </div>
+                `;
+
+                                document.getElementById('view-events-modal').classList.remove('hidden');
+
+                                document.getElementById('add-new-from-view').addEventListener('click', () => {
+                                    closeViewEventsModal();
+                                    openAddEventModal(date);
+                                });
+                            } else {
+                                openAddEventModal(date);
+                            }
+                        } catch (error) {
+                            console.error(error);
+                            alert('Could not load events');
+                        }
+                    });
+
+                    dayCount++;
+                }
+                // Days from next month
+                else {
+                    // Your existing next month day logic here
+                    dayElement.innerHTML = `<div class="text-right text-gray-400">${nextMonthDay}</div><div class="flex-1"></div>`;
+                    dayElement.classList.add('bg-gray-50');
+                    nextMonthDay++;
+                }
+
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        // Get month name
+        function getMonthName(month) {
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            return months[month];
+        }
+
+        // Navigation functions
+        async function goToPrevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            await renderCalendar(currentMonth, currentYear);
+        }
+
+        async function goToNextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            await renderCalendar(currentMonth, currentYear);
+        }
+
+        async function goToToday() {
+            currentDate = new Date();
+            currentMonth = currentDate.getMonth();
+            currentYear = currentDate.getFullYear();
+            await renderCalendar(currentMonth, currentYear);
+        }
+
+        // Event modal functions
+        function openAddEventModal(date) {
+            // Format date for datetime-local input (YYYY-MM-DDTHH:MM)
+            const formattedDate = date.toISOString().slice(0, 16);
+            document.getElementById('id_start_date').value = formattedDate;
+            document.getElementById('id_end_date').value = formattedDate;
+            eventModal.classList.remove('hidden');
+        }
+
+        function closeEventModal() {
+            eventModal.classList.add('hidden');
+            eventForm.reset();
+        }
+
+        // Handle form submission
+        eventForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            try {
+                const formData = new FormData(eventForm);
+
+                // Convert participants to array of IDs
+                const participants = Array.from(document.getElementById('id_participants').selectedOptions)
+                    .map(option => option.value);
+
+                // Add participants to form data
+                participants.forEach(id => {
+                    formData.append('participants', id);
+                });
+
+                const response = await fetch(eventForm.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                        'X-Requested-With': 'XMLHttpRequest'  // <-- Add this line
+                    }
+                });
+
+                if (response.ok) {
+                    closeEventModal();
+                    await renderCalendar(currentMonth, currentYear);
+                } else {
+                    alert('Error saving event');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error saving event');
+            }
+        });
+
+        // Event listeners
+        prevMonthBtn.addEventListener('click', goToPrevMonth);
+        nextMonthBtn.addEventListener('click', goToNextMonth);
+        todayBtn.addEventListener('click', goToToday);
+        closeModalBtn.addEventListener('click', closeEventModal);
+        cancelEventBtn.addEventListener('click', closeEventModal);
+
+        // Close modal when clicking outside
+        eventModal.addEventListener('click', function (e) {
+            if (e.target === eventModal) {
+                closeEventModal();
+            }
+        });
+
+        // Initialize the calendar
+        initCalendar();
+    });
+
+    function closeViewEventsModal() {
+        document.getElementById('view-events-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const isPublicCheckbox = document.getElementById('id_is_public');
+        const participantsField = document.getElementById('participants-container');
+
+        function toggleParticipantsVisibility() {
+            if (isPublicCheckbox.checked) {
+                participantsField.classList.add('hidden');
+            } else {
+                participantsField.classList.remove('hidden');
+            }
+        }
+
+        if (isPublicCheckbox) {
+            toggleParticipantsVisibility(); // Run on load
+            isPublicCheckbox.addEventListener('change', toggleParticipantsVisibility);
+        }
+    });
+</script>

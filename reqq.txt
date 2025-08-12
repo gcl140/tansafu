@@ -1,0 +1,17 @@
+asgiref==3.8.1
+betterpath==0.2.2
+click==8.1.8
+Django==5.1.6
+django-browser-reload==1.18.0
+django-cors-headers==4.7.0
+django-extensions==4.1
+django-phonenumber-field==8.1.0
+django-widget-tweaks==1.5.0
+djangorestframework==3.16.0
+l==0.11.0
+phonenumbers==9.0.5
+pillow==11.1.0
+setuptools==78.0.2
+sqlparse==0.5.3
+vcversioner==2.16.0.0
+zope.interface==7.2

@@ -1,0 +1,556 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}Resources{% endblock %}
+{% block content %}
+<main class="grid-area-main p-4 sm:p-6 bg-gray-50">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 md:mb-8">
+        <div class="mb-4 md:mb-0">
+            <h1
+                class="text-2xl md:text-3xl lg:text-4xl font-bold uppercase bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-500 mb-2 md:mb-4">
+                {% if query %}
+                Showing results for: <strong>
+                    <p class="text-2xl text-gray-500 mb-2">{{ query }}
+                </strong></p>
+                {% else %}
+                Learning Resources
+                {% endif %}
+            </h1>
+            <p class="text-gray-500 mt-1 md:mt-2 max-w-2xl">Access all your course materials, references, and study aids
+                in one organized space</p>
+        </div>
+        <div
+            class="w-full md:w-auto md:ml-8 flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 items-stretch sm:items-center">
+            <form method="get" action="{% url 'search_resource' %}" class="flex gap-2">
+                <div class="relative w-full md:w-64">
+                    <input type="text" placeholder="Search resources..." name="q"
+                        class="pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-300 w-full transition-all duration-200">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-gray-400"></i>
+                </div>
+                <button
+                    class="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 rounded-lg font-medium text-white transition-all duration-200 hover:shadow-md flex items-center justify-center">
+                    <i class="fas fa-search mr-2"></i> Search
+                </button>
+
+            </form>
+
+            <button onclick="location.href='{% url 'upload_resource' %}'"
+                class="px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 rounded-lg font-medium text-white transition-all duration-200 hover:shadow-md flex items-center justify-center">
+                <i class="fas fa-plus mr-2"></i> Upload
+            </button>
+        </div>
+    </div>
+
+    <!-- Resource Categories -->
+    <div class="mb-6 md:mb-8">
+        <div class="w-full overflow-x-auto pb-2 scrollbar-hide">
+            <div class="flex min-w-max -mx-1">
+                <button  data-type="all" 
+                    class="resource-filter-btn px-4 py-2 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-lg mx-1 whitespace-nowrap shadow-md flex items-center transition-all duration-200 hover:shadow-lg">
+                    <i class="fas fa-layer-group mr-2"></i> All Resources
+                    <span class="ml-2 text-xs px-2 py-1 rounded-full">{{resources|length}}</span>
+
+                </button>
+                <button  data-type="document" 
+                    class="resource-filter-btn px-4 py-2 bg-white hover:bg-gray-100 rounded-lg mx-1 whitespace-nowrap transition-all duration-200 flex items-center hover:shadow-md border border-gray-200">
+                    <i class="fas fa-file-pdf mr-2 text-yellow-500"></i> Documents
+                    <span class="ml-2 bg-gray-100 text-xs px-2 py-1 rounded-full">{{ documents|length }}</span>
+                </button>
+                <button data-type="video" 
+                    class="resource-filter-btn px-4 py-2 bg-white hover:bg-gray-100 rounded-lg mx-1 whitespace-nowrap transition-all duration-200 flex items-center hover:shadow-md border border-gray-200">
+                    <i class="fas fa-video mr-2 text-yellow-500"></i> Videos
+                    <span class="ml-2 bg-gray-100 text-xs px-2 py-1 rounded-full">{{ videos|length }}</span>
+                </button>
+                <button data-type="audio" 
+                    class="resource-filter-btn px-4 py-2 bg-white hover:bg-gray-100 rounded-lg mx-1 whitespace-nowrap transition-all duration-200 flex items-center hover:shadow-md border border-gray-200">
+                    <i class="fas fa-video mr-2 text-yellow-500"></i> Audios
+                    <span class="ml-2 bg-gray-100 text-xs px-2 py-1 rounded-full">{{ audios|length }}</span>
+                </button>
+                <button data-type="link" 
+                    class="resource-filter-btn px-4 py-2 bg-white hover:bg-gray-100 rounded-lg mx-1 whitespace-nowrap transition-all duration-200 flex items-center hover:shadow-md border border-gray-200">
+                    <i class="fas fa-link mr-2 text-yellow-500"></i> Links
+                    <span class="ml-2 bg-gray-100 text-xs px-2 py-1 rounded-full">{{ links|length }}</span>
+                </button>
+                <button data-type="image" 
+                class="resource-filter-btn px-4 py-2 bg-white hover:bg-gray-100 rounded-lg mx-1 whitespace-nowrap transition-all duration-200 flex items-center hover:shadow-md border border-gray-200">
+                <i class="fas fa-image mr-2 text-yellow-500"></i> Images
+                <span class="ml-2 bg-gray-100 text-xs px-2 py-1 rounded-full">{{ images|length }}</span>
+            </button>
+            <button data-type="other" 
+                class="resource-filter-btn px-4 py-2 bg-white hover:bg-gray-100 rounded-lg mx-1 whitespace-nowrap transition-all duration-200 flex items-center hover:shadow-md border border-gray-200">
+                <i class="fas fa-file-code mr-2 text-yellow-500"></i> Other
+                <span class="ml-2 bg-gray-100 text-xs px-2 py-1 rounded-full">{{ others|length }}</span>
+            </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Sorting -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
+            <div class="flex items-center bg-white rounded-lg px-3 py-2 border border-gray-200">
+                <i class="fas fa-filter text-gray-400 mr-2"></i>
+                <select class="bg-transparent border-none focus:outline-none focus:ring-0 text-sm">
+                    <option>All Courses</option>
+                    <option>Math Analysis</option>
+                    <option>Computer Science</option>
+                    <option>Physics</option>
+                </select>
+            </div>
+            <div class="flex items-center bg-white rounded-lg px-3 py-2 border border-gray-200">
+                <i class="fas fa-sort text-gray-400 mr-2"></i>
+                <select class="bg-transparent border-none focus:outline-none focus:ring-0 text-sm">
+                    <option>Recently Added</option>
+                    <option>Name (A-Z)</option>
+                    <option>Name (Z-A)</option>
+                    <option>Most Viewed</option>
+                </select>
+            </div>
+        </div>
+        <div class="text-sm text-gray-500">
+            Showing <span class="text-gray-700 font-medium">8</span> of <span
+                class="text-gray-700 font-medium">{{resources|length}}</span> resources
+        </div>
+    </div>
+
+    <!-- Resource Cards Grid -->
+    <div class="w-full overflow-x-auto">
+        <div class="grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
+            <!-- Resource Card 1 - Enhanced -->
+            {% for resource in resources %}
+            <div data-type="{{ resource.resource_type|lower }}"
+                class="resource-item group relative bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border border-gray-200 hover:border-blue-300">
+                <!-- Top ribbon for course -->
+                <div class="absolute top-2 left-2 z-10 space-y-2 flex justify-center items-center">
+                    <!-- Tag Badge -->
+                    <button onclick="toggleFavorite({{ resource.id }}, this)" class="favorite-btn flex items-center justify-center w-7 h-7 rounded-full bg-white hover:bg-blue-100 shadow transition-colors duration-200 mr-2 
+                        {% if resource.id in favorite_ids %}text-red-500{% else %}text-blue-600{% endif %}">
+                        <i class="{% if resource.id in favorite_ids %}fas{% else %}far{% endif %} fa-heart text-sm"></i>
+                    </button>
+
+
+                    {% if resource.tags %}
+                    <span
+                        class="inline-flex items-center bg-blue-600 text-white text-xs font-medium px-2.5 py-1 rounded-full shadow-lg">
+                        <span class="w-2 h-2 bg-white rounded-full mr-1.5"></span>
+                        {{ resource.tags }}
+                    </span>
+                    {% endif %}
+
+                    <!-- Like Button -->
+                </div>
+
+
+                <!-- Preview image/icon -->
+                <div class="relative h-40 md:h-48 overflow-hidden">
+                    <div class="absolute inset-0"></div>
+                    {% if resource.thumbnail %}
+                    <img src="{{ resource.thumbnail.url }}" alt="{{ resource.title }}"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    {% else %}
+                    {% if resource.resource_type == "Document" %}
+                    <div
+                        class="relative h-40 md:h-48 bg-gradient-to-br from-purple-700 to-purple-800 flex items-center justify-center">
+                        <div class="text-center p-3 md:p-4">
+                            <i class="fas fa-file-alt text-4xl md:text-5xl text-purple-300 mb-2 md:mb-3"></i>
+                        </div>
+                    </div>
+                    {% elif resource.resource_type == "Video" %}
+
+                    <div
+                        class="relative h-40 md:h-48 bg-gradient-to-br from-purple-700 to-purple-800 flex items-center justify-center">
+                        <div class="text-center p-3 md:p-4">
+                            <i class="fas fa-play text-4xl md:text-5xl text-purple-300 mb-2 md:mb-3"></i>
+
+                        </div>
+                    </div>
+                    {% elif resource.resource_type == "Link" %}
+                    <div
+                        class="relative h-40 md:h-48 bg-gradient-to-br from-purple-700 to-purple-800 flex items-center justify-center">
+                        <div class="text-center p-3 md:p-4">
+                            <i class="fas fa-link text-4xl md:text-5xl text-purple-300 mb-2 md:mb-3"></i>
+                            <p class="text-xs md:text-sm text-purple-200 font-medium">
+                                {{ resource.url|truncatechars:30 }}
+                            </p>
+
+                        </div>
+                    </div>
+                    {% elif resource.resource_type == "Image" %}
+                    <div
+                        class="h-12 w-12 md:h-14 md:w-14 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform duration-300">
+                        <i class="fas fa-image text-xl md:text-2xl text-white"></i>
+                    </div>
+                    {% elif resource.resource_type == "Audio" %}
+                    <div
+                        class="relative h-40 md:h-48 bg-gradient-to-br from-purple-700 to-purple-800 flex items-center justify-center">
+                        <div class="text-center p-3 md:p-4">
+                            <i class="fas fa-music text-4xl md:text-5xl text-purple-300 mb-2 md:mb-3"></i>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div
+                        class="relative h-40 md:h-48 bg-gradient-to-br from-purple-700 to-purple-800 flex items-center justify-center">
+                        <div class="text-center p-3 md:p-4">
+                            <i class="fas fa-file text-4xl md:text-5xl text-purple-300 mb-2 md:mb-3"></i>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+
+                <!-- Card content -->
+                <div class="p-4 md:p-5">
+                    <div class="flex items-start mb-3 md:mb-4">
+                        <div class="flex-shrink-0 p-2 md:p-3 rounded-lg bg-blue-100 text-blue-600">
+                            {% if resource.resource_type == "Document" %}
+                            <i class="fas fa-file-alt text-lg md:text-xl"></i>
+                            {% elif resource.resource_type == "Video" %}
+                            <i class="fas fa-video text-lg md:text-xl"></i>
+                            {% elif resource.resource_type == "Link" %}
+                            <i class="fas fa-link text-lg md:text-xl"></i>
+                            {% elif resource.resource_type == "Other" %}
+                            <i class="fas fa-code text-lg md:text-xl"></i>
+                            {% elif resource.resource_type == "Image" %}
+                            <i class="fas fa-image text-lg md:text-xl"></i>
+                            {% elif resource.resource_type == "Audio" %}
+                            <i class="fas fa-music text-lg md:text-xl"></i>
+                            {% else %}
+                            <i class="fas fa-file text-lg md:text-xl"></i> {# fallback/default #}
+                            {% endif %}
+
+                        </div>
+                        <div class="ml-3 md:ml-4 min-w-0">
+                            <h3 class="font-semibold text-base md:text-lg truncate">
+                                {% if not resource.resource_type == "Link" %}
+                                <a href="{% url 'resource_detail' resource.id %}">
+                                    {{resource.title}}
+                                </a>
+                                {% else %}
+                                {{resource.title}}
+                                {% endif %}
+                            </h3>
+                            <p class="text-gray-500 text-xs md:text-sm mt-1 line-clamp-1">{{resource.description}}</p>
+                        </div>
+                    </div>
+
+                    <!-- Meta info -->
+                    <div class="flex justify-between items-center text-xs text-gray-500 mb-3 md:mb-4">
+                        {% if not resource.url %}
+                        <div class="flex items-center">
+                            <i class="fas fa-database mr-1 md:mr-1.5"></i>
+                            <span>{{ resource.get_size_display|default:"-" }}</span>
+                        </div>
+                        {% else %}
+                        {% if resource.resource_type == "Link" %}
+                        <div class="flex items-center">
+                            <i class="fas fa-globe mr-1 md:mr-1.5"></i>
+                            <span>Website</span>
+                        </div>
+                        {% else %}
+                        <a href=""></a>
+                        {% endif %}
+                        {% endif %}
+
+                        <div class="flex items-center">
+                            <i class="fas fa-calendar-alt mr-1 md:mr-1.5"></i>
+                            <span>{{ resource.uploaded_at|date:"F j, Y" }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions and users -->
+                    <div class="flex items-center justify-between pt-3 md:pt-4 border-t border-gray-100">
+                        <button
+                            class="text-xs md:text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                            <!-- <i class="fas fa-download mr-1 md:mr-2"></i>  -->
+                            {% if resource.file %}
+                            <a href="{% url 'resource_detail' resource.id %}"
+                                class="text-xs md:text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors flex items-center hover:underline">
+                                <i class="fas fa-download mr-1 md:mr-2"></i>
+                                Preview
+                            </a>
+                            {% else %}
+                            <div class="flex items-center text-blue-500">
+                                <i class="fas fa-external-link mr-1 md:mr-1.5"></i>
+                                <a href="{{ resource.url }}" target="_blank"
+                                    class="hover:text-blue-700 hover:underline">
+                                    Visit
+                                </a>
+                            </div>
+                            {% endif %}
+
+                        </button>
+                        <div class="flex items-center">
+                            <div class="flex -space-x-2">
+                                {% if resource.uploaded_by.profile_picture %}
+                                <img src="{{ resource.uploaded_by.profile_picture.url }}" alt="{{ resource.title }}"
+                                    title="{{ resource.uploaded_by }}"
+                                    class="h-6 w-6 md:h-7 md:w-7 rounded-full border-2 border-white hover:border-blue-300 transition-all">
+                                {% else %}
+                                <i class="fas fa-user-circle text-gray-400 text-xl"
+                                    title="{{ resource.uploaded_by }}"></i>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Context menu (hover) -->
+                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <div class="dropdown relative">
+                        <button
+                            class="p-1 md:p-2 bg-white/80 hover:bg-gray-100 rounded-lg text-gray-600 hover:text-gray-700 transition-all shadow-sm">
+                            <i class="fas fa-ellipsis-h text-sm md:text-base"></i>
+                        </button>
+                        <div
+                            class="dropdown-menu absolute right-0 mt-1 hidden w-40 md:w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-10">
+                            <button onclick="shareResource('{{ resource.id }}')"
+                                class="block w-full text-left px-3 py-2 text-xs md:text-sm hover:bg-gray-50 rounded-t-lg">
+                                <i class="fas fa-share-alt mr-2"></i> Share
+                            </button>
+                            {% if user.cohort_type == "Intern"%}
+                            <a href="{% url 'delete_resource' resource.id %}"
+                                class="block px-3 py-2 text-xs md:text-sm hover:bg-gray-50 rounded-b-lg text-red-500"><i
+                                    class="fas fa-trash mr-2"></i> Delete</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            <!-- Resource Card 2 - Video -->
+            <div
+                class="group relative bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-1 border border-gray-200 hover:border-blue-300">
+                <!-- Top ribbon for course -->
+                <div class="absolute top-2 left-2 z-10">
+                    <span class="bg-blue-600 text-white text-xs px-2 py-1 rounded-full flex items-center shadow-md">
+                        <span class="w-2 h-2 bg-white rounded-full mr-1"></span>
+                        Computer Science
+                    </span>
+                </div>
+
+                <!-- Video preview -->
+                <div
+                    class="relative h-40 md:h-48 bg-gradient-to-br from-blue-700 to-blue-800 flex items-center justify-center">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div
+                            class="h-12 w-12 md:h-14 md:w-14 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-play text-xl md:text-2xl text-white"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-blue-600">
+                        <div class="h-full bg-blue-400" style="width: 65%"></div>
+                    </div>
+                </div>
+
+                <!-- Card content -->
+                <div class="p-4 md:p-5">
+                    <div class="flex items-start mb-3 md:mb-4">
+                        <div class="flex-shrink-0 p-2 md:p-3 rounded-lg bg-blue-100 text-blue-600">
+                            <i class="fas fa-video text-lg md:text-xl"></i>
+                        </div>
+                        <div class="ml-3 md:ml-4 min-w-0">
+                            <h3 class="font-semibold text-base md:text-lg truncate">OOP Principles.mp4</h3>
+                            <p class="text-gray-500 text-xs md:text-sm mt-1 line-clamp-1">Object-oriented programming
+                                concepts explained with practical examples</p>
+                        </div>
+                    </div>
+
+                    <!-- Meta info -->
+                    <div class="flex justify-between items-center text-xs text-gray-500 mb-3 md:mb-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-clock mr-1 md:mr-1.5"></i>
+                            <span>45 min</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-calendar-alt mr-1 md:mr-1.5"></i>
+                            <span>Apr 28, 2023</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions and users -->
+                    <div class="flex items-center justify-between pt-3 md:pt-4 border-t border-gray-100">
+                        <button
+                            class="text-xs md:text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                            <i class="fas fa-play mr-1 md:mr-2"></i> Watch
+                        </button>
+                        <div class="flex items-center">
+                            <div class="flex -space-x-2">
+                                <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="User"
+                                    class="h-6 w-6 md:h-7 md:w-7 rounded-full border-2 border-white hover:border-blue-300 transition-all">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress indicator -->
+                <div
+                    class="absolute top-2 right-2 bg-blue-600/90 text-white text-xs px-2 py-1 rounded-full flex items-center">
+                    <i class="fas fa-check-circle mr-1"></i>
+                    <span>65%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div
+        class="flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 pt-4 md:pt-6 gap-3 sm:gap-0 px-2">
+        <div class="text-xs md:text-sm text-gray-500 mb-3 sm:mb-0">
+            Showing <span class="text-gray-700 font-medium">1-8</span> of <span
+                class="text-gray-700 font-medium">{{resources|length}}</span> resources
+        </div>
+        <div class="flex items-center space-x-1 md:space-x-2">
+            <button
+                class="px-3 py-1.5 md:px-4 md:py-2 bg-white hover:bg-gray-100 rounded-lg text-xs md:text-sm font-medium transition-all flex items-center border border-gray-200">
+                <i class="fas fa-chevron-left mr-1 md:mr-2"></i> Previous
+            </button>
+            <button
+                class="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-blue-600 text-white font-medium text-xs md:text-sm">1</button>
+            <button
+                class="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-white hover:bg-gray-100 font-medium text-xs md:text-sm border border-gray-200">2</button>
+            <button
+                class="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-white hover:bg-gray-100 font-medium text-xs md:text-sm border border-gray-200">3</button>
+            <span class="h-8 w-8 md:h-10 md:w-10 flex items-center justify-center text-xs md:text-sm">...</span>
+            <button
+                class="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-white hover:bg-gray-100 font-medium text-xs md:text-sm border border-gray-200">5</button>
+            <button
+                class="px-3 py-1.5 md:px-4 md:py-2 bg-white hover:bg-gray-100 rounded-lg text-xs md:text-sm font-medium transition-all flex items-center border border-gray-200">
+                Next <i class="fas fa-chevron-right ml-1 md:ml-2"></i>
+            </button>
+        </div>
+    </div>
+</main>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .dropdown:hover .dropdown-menu {
+        display: block;
+    }
+</style>
+
+<script>
+    // Simple script for dropdown functionality
+    document.addEventListener('DOMContentLoaded', function () {
+        const dropdowns = document.querySelectorAll('.dropdown');
+
+        dropdowns.forEach(dropdown => {
+            const button = dropdown.querySelector('button');
+            const menu = dropdown.querySelector('.dropdown-menu');
+
+            button.addEventListener('click', function (e) {
+                e.stopPropagation();
+                menu.classList.toggle('hidden');
+            });
+        });
+
+        // Close dropdowns when clicking elsewhere
+        document.addEventListener('click', function () {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.add('hidden');
+            });
+        });
+    });
+
+    function shareResource(resourceId) {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out this resource',
+                text: 'Thought you might find this useful.',
+                url: `${window.location.origin}/resources/${resourceId}/`
+            }).catch((error) => {
+                console.error('Sharing failed:', error);
+            });
+        } else {
+            alert('Sharing not supported on this device.');
+        }
+    }
+</script>
+
+
+<script>
+    function toggleFavorite(resourceId, btn) {
+        fetch(`/resources/${resourceId}/favorite/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+            .then(res => res.json())
+            .then(data => {
+                const icon = btn.querySelector('i');
+                if (data.is_favorite) {
+                    icon.classList.remove('far');  // outline
+                    icon.classList.add('fas');     // solid
+                    icon.classList.add('text-red-500');
+                    icon.classList.remove('text-blue-600');
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    icon.classList.remove('text-red-500');
+                    icon.classList.add('text-blue-600');
+                }
+            });
+    }
+
+    // CSRF token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                if (cookie.trim().startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.trim().substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const buttons = document.querySelectorAll('.resource-filter-btn');
+        const items = document.querySelectorAll('.resource-item');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const type = btn.getAttribute('data-type');
+
+                // Toggle active class
+                buttons.forEach(b => b.classList.remove('bg-gradient-to-r', 'from-blue-700', 'to-blue-600', 'text-white'));
+                btn.classList.add('bg-gradient-to-r', 'from-blue-700', 'to-blue-600', 'text-gray-800');
+
+                // Show/hide resource items
+                items.forEach(item => {
+                    const itemType = item.getAttribute('data-type');
+                    if (type === 'all' || itemType === type) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    });
+</script>
+
+
+{% endblock %}

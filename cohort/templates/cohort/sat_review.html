@@ -1,0 +1,241 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}{{ test.name }} - Review{% endblock %}
+
+{% block extra_css %}
+<style>
+    .review-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .review-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .module-section {
+        margin-bottom: 3rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+    
+    .module-header {
+        background: var(--tansaf-blue);
+        color: white;
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .module-content {
+        padding: 2rem;
+    }
+    
+    .question-item {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .question-item:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+    
+    .question-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .question-status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .status-correct {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-incorrect {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .choice-list {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+    }
+    
+    .choice-item {
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .choice-item i {
+        margin-right: 1rem;
+    }
+    
+    .choice-correct {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .choice-incorrect {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .choice-neutral {
+        background: #f8f9fa;
+    }
+    
+    .score-card {
+        background: white;
+        border-radius: 10px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .score-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .score-item {
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .score-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--tansaf-blue);
+        margin-bottom: 0.5rem;
+    }
+    
+    .score-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <div class="review-header">
+        <h2>{{ test.name }} - Review</h2>
+        {% if attempt.completed_at %}
+            <p class="text-muted">Completed on {{ attempt.completed_at|date:"F j, Y" }}</p>
+        {% else %}
+            <p class="text-muted">Test in progress</p>
+        {% endif %}
+    </div>
+    
+    <!-- Overall Score -->
+    <div class="score-card">
+        <h3>Test Summary</h3>
+        <div class="score-grid">
+            <div class="score-item">
+                <div class="score-value">{{ correct_percentage }}%</div>
+                <div class="score-label">Overall Score</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value">{{ correct_count }}</div>
+                <div class="score-label">Correct Answers</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value">{{ total_questions }}</div>
+                <div class="score-label">Total Questions</div>
+            </div>
+            <div class="score-item">
+                <div class="score-value">{{ time_taken }}</div>
+                <div class="score-label">Time Taken</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Module Sections -->
+    {% for module_name, module_data in answers_by_module.items %}
+    <div class="module-section">
+        <div class="module-header">
+            <h3>{{ module_name }}</h3>
+            <span>Score: {{ module_data.correct }}/{{ module_data.total }}</span>
+        </div>
+        
+        <div class="module-content">
+            {% for answer in module_data.answers %}
+            <div class="question-item">
+                <div class="question-header">
+                    <h4>Question {{ answer.question.number }}</h4>
+                    {% if answer.is_correct %}
+                    <span class="question-status status-correct">
+                        <i class="fas fa-check"></i> Correct
+                    </span>
+                    {% else %}
+                    <span class="question-status status-incorrect">
+                        <i class="fas fa-times"></i> Incorrect
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <p>{{ answer.question.text }}</p>
+                
+                <ul class="choice-list">
+                    {% for choice in answer.question.choice_set.all %}
+                    <li class="choice-item 
+                        {% if choice.is_correct %}choice-correct
+                        {% elif choice == answer.selected_choice and not answer.is_correct %}choice-incorrect
+                        {% else %}choice-neutral{% endif %}">
+                        {% if choice.is_correct %}
+                        <i class="fas fa-check-circle"></i>
+                        {% elif choice == answer.selected_choice and not answer.is_correct %}
+                        <i class="fas fa-times-circle"></i>
+                        {% else %}
+                        <i class="far fa-circle"></i>
+                        {% endif %}
+                        {{ choice.text }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                
+                {% if answer.question.explanation %}
+                <div class="explanation mt-3">
+                    <strong>Explanation:</strong>
+                    <p>{{ answer.question.explanation }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+    
+    <div class="text-center mt-4">
+        <a href="{% url 'sat_dashboard' %}" class="btn btn-primary">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

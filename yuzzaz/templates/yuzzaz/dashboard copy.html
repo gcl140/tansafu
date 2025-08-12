@@ -1,0 +1,615 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+{%block head%}
+
+{%endblock%}
+{% block content %}
+<main class="grid-area-main p-6 bg-gray-50">
+    <!-- Welcome Banner -->
+    <div class="gradient-bg rounded-xl p-6 mb-6 text-white relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+            <h2 class="text-2xl font-bold mb-2">Welcome back, {{user.first_name}}!</h2>
+            <p class="text-primary-200 mb-4">You have 3 pending assignments and 2 new messages. Stay
+                productive!</p>
+            <button
+                class="bg-secondary-500 hover:bg-secondary-600 text-primary-900 font-medium px-4 py-2 rounded-lg flex items-center">
+                <i class="fas fa-rocket mr-2"></i>
+                View Assignments
+            </button>
+        </div>
+        <div class="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-secondary-500/20 to-transparent">
+        </div>
+        <div class="absolute right-6 bottom-0 opacity-20">
+            <i class="fas fa-graduation-cap text-[200px] text-white"></i>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <div class="bg-white rounded-xl shadow-sm p-6 transition-all duration-300 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Pending Assignments</p>
+                    <h3 class="text-2xl font-bold mt-1">3</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-primary-50 flex items-center justify-center text-primary-600">
+                    <i class="fas fa-tasks text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="#" class="text-primary-600 text-sm font-medium flex items-center">
+                    View all
+                    <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-6 transition-all duration-300 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Active Courses</p>
+                    <h3 class="text-2xl font-bold mt-1">5</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-600">
+                    <i class="fas fa-book text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="#" class="text-primary-600 text-sm font-medium flex items-center">
+                    View courses
+                    <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-6 transition-all duration-300 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Unread Messages</p>
+                    <h3 class="text-2xl font-bold mt-1">7</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                    <i class="fas fa-comments text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="{% url 'chat_home' %}" class="text-primary-600 text-sm font-medium flex items-center">
+                    Open chat
+                    <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-6 transition-all duration-300 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Upcoming Deadlines</p>
+                    <h3 class="text-2xl font-bold mt-1">2</h3>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600">
+                    <i class="fas fa-calendar-day text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button id="viewCalendarBtn" class="text-primary-600 text-sm font-medium flex items-center">
+                    View calendar
+                    <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </button>
+
+
+
+            </div>
+            <!-- Calendar Modal -->
+            <div id="calendarModal" class=" fixed inset-0 z-50 overflow-y-auto">
+                <div
+                    class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                    <!-- Background overlay -->
+                    <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                        <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+                    </div>
+
+                    <!-- Modal content -->
+                    <div
+                        class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+                        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            <div class="sm:flex sm:items-start">
+                                <div class="w-full">
+                                    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                                        Calendar
+                                    </h3>
+                                    <!-- <div id="calendar" class="w-full" style="max-width: 900px; margin: 40px auto;"></div> -->
+                                    <div id="calendarr">
+                                        {% include 'yuzzaz/calendar.html' %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <button type="button" id="addEventBtn"
+                                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:ml-3 sm:w-auto sm:text-sm">
+                                Add Event
+                            </button>
+                            <button type="button" onclick="closeModal()"
+                                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Sections -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Assignments Section -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold">Recent Assignments</h2>
+                    <a href="#" class="text-primary-600 text-sm font-medium">View All</a>
+                </div>
+
+                <div class="space-y-4">
+                    <div
+                        class="border border-gray-100 rounded-lg p-4 hover:border-primary-200 transition-all duration-300">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-medium">Linear Algebra Problem Set</h3>
+                                <p class="text-sm text-gray-500 mt-1">Mathematics 101 • Due in 2 days</p>
+                            </div>
+                            <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">Pending</span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fas fa-paperclip mr-2"></i>
+                                <span>Problem_Set_4.pdf</span>
+                            </div>
+                            <button class="text-primary-600 text-sm font-medium flex items-center">
+                                Start <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="border border-gray-100 rounded-lg p-4 hover:border-primary-200 transition-all duration-300">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-medium">Programming Project</h3>
+                                <p class="text-sm text-gray-500 mt-1">Computer Science • Due in 1 week</p>
+                            </div>
+                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">In
+                                Progress</span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fas fa-file-code mr-2"></i>
+                                <span>Project_Requirements.md</span>
+                            </div>
+                            <button class="text-primary-600 text-sm font-medium flex items-center">
+                                Continue <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div
+                        class="border border-gray-100 rounded-lg p-4 hover:border-primary-200 transition-all duration-300">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-medium">Physics Lab Report</h3>
+                                <p class="text-sm text-gray-500 mt-1">Physics • Submitted</p>
+                            </div>
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Graded:
+                                A</span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fas fa-file-pdf mr-2"></i>
+                                <span>Feedback_Report.pdf</span>
+                            </div>
+                            <button class="text-primary-600 text-sm font-medium flex items-center">
+                                View <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Section -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mt-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold">Recommended Resources</h2>
+                    <a href="{% url 'resources' %}" class="text-primary-600 text-sm font-medium">Browse All</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for resource in resources %}
+                    <div
+                        class="border border-gray-100 rounded-lg p-4 hover:border-primary-200 transition-all duration-300">
+                        <div class="flex items-center mb-3">
+                            <div
+                                class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 mr-3">
+                                {% if resource.resource_type == "Video" %}
+                                <i class="fas fa-video"></i>
+                                {% elif resource.resource_type == "Document" %}
+                                <i class="fas fa-file-pdf"></i>
+                                {% elif resource.resource_type == "Link" %}
+                                <i class="fas fa-link"></i>
+                                {% elif resource.resource_type == "Audio" %}
+                                <i class="fas fa-music"></i>
+                                {% elif resource.resource_type == "Image" %}
+                                <i class="fas fa-image"></i>
+                                {% else %}
+                                <i class="fas fa-file"></i>
+                                {% endif %}
+                            </div>
+                            <h3 class="font-medium">
+                                {% if not resource.resource_type == "Link" %}
+                                <a href="{% url 'resource_detail' resource.id %}">
+                                    {{ resource.title|truncatechars:30 }}</a>
+                                {% else %}
+                                {{ resource.title|truncatechars:30 }}
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3">{{ resource.description|truncatechars:100 }}</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            {% if resource.resource_type == "Link" %}
+                            <i class="fas fa-external-link-alt mr-2"></i>
+                            <span>
+                                <a href="{{resource.url}}">
+                                    Visit
+                                </a>
+                            </span>
+
+
+                            {% elif resource.resource_type == "Document" %}
+                            <i class="fas fa-file-pdf mr-2"></i>
+                            <span>{{ resource.get_size_display|default:"-" }}</span>
+                            {% elif resource.resource_type == "Video" %}
+                            <i class="fas fa-play mr-2"></i>
+                            <span>{{ resource.get_size_display|default:"--" }}</span>
+                            {% elif resource.resource_type == "Audio" %}
+                            <i class="fas fa-database mr-2"></i>
+                            <span>{{ resource.get_size_display|default:"-" }}</span>
+                            {% elif resource.resource_type == "Image" %}
+                            <i class="fas fa-database mr-2"></i>
+                            <span>{{ resource.get_size_display|default:"-" }}</span>
+                            {% else %}
+                            <i class="fas fa-file mr-2"></i>
+                            <span>{{ resource.resource_type|upper }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="space-y-6">
+            <!-- Upcoming Deadlines -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-xl font-bold mb-4">Upcoming Deadlines</h2>
+
+                <div class="space-y-4">
+                    {% for event in upcoming_events %}
+                    <div class="flex items-start">
+                        <div class="w-12 h-12 rounded-lg 
+                        {% if event.event_type == 'exam' %}bg-red-100 text-red-600
+                        {% elif event.event_type == 'assignment' %}bg-blue-100 text-blue-600
+                        {% elif event.event_type == 'project' %}bg-green-100 text-green-600
+                        {% else %}bg-primary-100 text-primary-600
+                        {% endif %}
+                        flex items-center justify-center mr-3">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-medium">{{ event.title }}</h3>
+                            <p class="text-sm text-gray-500 mt-1">
+                                {{ event.description|truncatechars:50 }} • {{ event.start_date|date:"M d, H:i A" }}
+                            </p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-gray-500">No upcoming events in the next 7 days.</p>
+                    {% endfor %}
+                </div>
+
+
+                <button
+                    class="w-full mt-4 bg-primary-50 hover:bg-primary-100 text-primary-600 font-medium px-4 py-2 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add to Calendar
+                </button>
+            </div>
+
+
+            <!-- Add Event Form Modal (will be loaded via AJAX) -->
+            <div id="eventFormModal" class="fixed inset-0 z-50 hidden overflow-y-auto"></div>
+
+            <style>
+                /* Event type colors */
+                .fc-event-exam {
+                    background-color: #fef2f2;
+                    border-color: #f87171;
+                    color: #b91c1c;
+                }
+
+                .fc-event-assignment {
+                    background-color: #eff6ff;
+                    border-color: #60a5fa;
+                    color: #1d4ed8;
+                }
+
+                .fc-event-project {
+                    background-color: #ecfdf5;
+                    border-color: #34d399;
+                    color: #047857;
+                }
+
+                /* Event status indicators */
+                .fc-event-past {
+                    opacity: 0.7;
+                    text-decoration: line-through;
+                }
+
+                .fc-event-upcoming {
+                    font-weight: bold;
+                    border-width: 2px;
+                }
+
+                .fc-event-far {
+                    opacity: 0.9;
+                }
+            </style>
+            <!-- Recent Chat Activity
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold">Recent Chat Activity</h2>
+                    <a href="{% url 'chat_room' 10 %}" class="text-primary-600 text-sm font-medium">Open Chat</a>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User"
+                            class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <div class="flex items-center">
+                                <h3 class="font-medium">Alex Johnson</h3>
+                                <span class="text-xs text-gray-500 ml-2">10 min ago</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">Has anyone started the linear algebra
+                                problem set yet?</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="User"
+                            class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <div class="flex items-center">
+                                <h3 class="font-medium">Maria Garcia</h3>
+                                <span class="text-xs text-gray-500 ml-2">25 min ago</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">I found some great resources for the
+                                physics lab if anyone needs help...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="User"
+                            class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <div class="flex items-center">
+                                <h3 class="font-medium">David Kim</h3>
+                                <span class="text-xs text-gray-500 ml-2">1 hour ago</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">Study group tomorrow at the library? We
+                                can go over the programming project requirements.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 relative">
+                    <input type="text" placeholder="Type a message..."
+                        class="w-full bg-gray-100 rounded-full px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-primary-200">
+                    <i class="fas fa-paper-plane absolute left-3 top-3 text-gray-500"></i>
+                </div>
+            </div> -->
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold">Recent Chat Activity</h2>
+                    <a href="{% url 'chat_room' room_id %}" class="text-primary-600 text-sm font-medium">Open Chat</a>
+                </div>
+
+                <div class="space-y-4">
+                    {% for message in recent_messages %}
+                    <div class="flex items-start">
+                        <img src="{% if room.chat_profile_picture %}{{ room.chat_profile_picture.url }}{% else %}{% static 'img/default-profile.jpg' %}{% endif %}"
+                            alt="{{ room.name }}" alt="User" class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <div class="flex items-center">
+                                <h3 class="font-medium text-sm">{{ message.sender.get_full_name }}</h3>
+                                <!-- <span class="text-xs text-gray-500 ml-2">{{ message.created_at }}</span> -->
+                                <span class="text-xs text-right text-gray-500 ml-4">
+                                    {{message.created_at|timesince|truncatechars:15 }} ago</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">
+                                {{ message.content|truncatechars:100 }}
+                            </p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-sm">No recent messages yet.</p>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 relative">
+                    <form id="quickMessageForm">
+                        <input type="text" id="quickMessageInput" placeholder="Type a message..."
+                            class="w-full bg-gray-100 rounded-full px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-primary-200">
+                        <i class="fas fa-paper-plane absolute left-3 top-3 text-gray-500 cursor-pointer"
+                            id="quickMessageSend"></i>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-xl font-bold mb-4">Quick Actions</h2>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button
+                        class="bg-primary-50 hover:bg-primary-100 text-primary-600 font-medium px-4 py-3 rounded-lg flex flex-col items-center justify-center">
+                        <i class="fas fa-upload text-xl mb-2"></i>
+                        <span class="text-sm">Submit Work</span>
+                    </button>
+
+                    <button
+                        class="bg-green-50 hover:bg-green-100 text-green-600 font-medium px-4 py-3 rounded-lg flex flex-col items-center justify-center">
+                        <i class="fas fa-calendar-plus text-xl mb-2"></i>
+                        <span class="text-sm">Add Event</span>
+                    </button>
+
+                    <button
+                        class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-medium px-4 py-3 rounded-lg flex flex-col items-center justify-center">
+                        <i class="fas fa-question-circle text-xl mb-2"></i>
+                        <span class="text-sm">Ask Question</span>
+                    </button>
+
+                    <button
+                        class="bg-purple-50 hover:bg-purple-100 text-purple-600 font-medium px-4 py-3 rounded-lg flex flex-col items-center justify-center">
+                        <i class="fas fa-users text-xl mb-2"></i>
+                        <span class="text-sm">Study Group</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    const quickForm = document.getElementById('quickMessageForm');
+    const quickInput = document.getElementById('quickMessageInput');
+    const quickSendIcon = document.getElementById('quickMessageSend');
+
+    function handleQuickSend(e) {
+        e.preventDefault();
+        const message = quickInput.value.trim();
+        if (!message) return;
+
+        // Save message temporarily in sessionStorage
+        sessionStorage.setItem('prefillMessage', message);
+
+        // Redirect to chat room 10
+        window.location.href = "{% url 'chat_room' 10 %}";
+    }
+
+    quickForm.addEventListener('submit', handleQuickSend);
+    quickSendIcon.addEventListener('click', handleQuickSend);
+</script>
+<!-- FullCalendar Core -->
+<!-- <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script> -->
+<!-- FullCalendar (Global bundle) -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('Script loaded!');
+
+        // Initialize FullCalendar
+        const calendarEl = document.getElementById('calendar');
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: '/calendar/events/',
+            eventClick: function (info) {
+                alert('Event: ' + info.event.title + '\n' +
+                    'Start: ' + info.event.start.toLocaleString() + '\n' +
+                    'Type: ' + info.event.extendedProps.type + '\n' +
+                    'Status: ' + info.event.extendedProps.status);
+            },
+            eventDidMount: function (info) {
+                const type = info.event.extendedProps.type;
+                const status = info.event.extendedProps.status;
+                if (type === 'exam') {
+                    info.el.style.backgroundColor = '#fef2f2';
+                    info.el.style.borderColor = '#f87171';
+                } else if (type === 'assignment') {
+                    info.el.style.backgroundColor = '#eff6ff';
+                    info.el.style.borderColor = '#60a5fa';
+                } else if (type === 'project') {
+                    info.el.style.backgroundColor = '#ecfdf5';
+                    info.el.style.borderColor = '#34d399';
+                }
+                if (status === 'past') {
+                    info.el.style.opacity = '0.7';
+                    info.el.style.textDecoration = 'line-through';
+                } else if (status === 'upcoming') {
+                    info.el.style.fontWeight = 'bold';
+                }
+            }
+        });
+        calendar.render();
+
+        // View Calendar button click handler
+        const viewCalendarBtn = document.getElementById('viewCalendarBtn');
+        if (viewCalendarBtn) {
+            viewCalendarBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.getElementById('calendarModal').classList.remove('hidden');
+            });
+        }
+
+        // Add Event button click handler
+        const addEventBtn = document.getElementById('addEventBtn');
+        if (addEventBtn) {
+            addEventBtn.addEventListener('click', function () {
+                fetch('/calendar/add/')
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('eventFormModal').innerHTML = html;
+                        document.getElementById('eventFormModal').classList.remove('hidden');
+                        flatpickr('.datetimepicker', {
+                            enableTime: true,
+                            dateFormat: "Y-m-d H:i",
+                        });
+                    });
+            });
+        }
+    });
+
+    function closeModal() {
+        document.getElementById('calendarModal').classList.add('hidden');
+        document.getElementById('eventFormModal').classList.add('hidden');
+    }
+
+    // Handle form submission via AJAX
+    function handleEventFormSubmit(form) {
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Refresh calendar
+                    calendar.refetchEvents();
+                    closeModal();
+                }
+            });
+        return false;
+    }
+</script>
+{% endblock %}

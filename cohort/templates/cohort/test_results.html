@@ -1,0 +1,251 @@
+{% extends 'yuzzaz/base.html' %}
+{% load static %}
+
+{% block title %}Test Results - {{ test.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .results-header {
+        margin-bottom: 2rem;
+    }
+
+    .results-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .results-header h1 {
+        color: var(--tansaf-light-blue);
+    }
+
+    .overall-score {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .score-circle {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(135deg, var(--tansaf-blue) 0%, #4a90e2 100%);
+    }
+
+    [data-bs-theme="dark"] .score-circle {
+        background: linear-gradient(135deg, var(--tansaf-light-blue) 0%, #2d5a8e 100%);
+    }
+
+    .module-results {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .module-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .module-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--tansaf-blue);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    [data-bs-theme="dark"] .module-card:hover {
+        border-color: var(--tansaf-light-blue);
+    }
+
+    .module-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .module-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .module-score {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--tansaf-blue);
+    }
+
+    [data-bs-theme="dark"] .module-score {
+        color: var(--tansaf-light-blue);
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: var(--nav-bg);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--tansaf-blue);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    [data-bs-theme="dark"] .progress-fill {
+        background: var(--tansaf-light-blue);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--tansaf-blue);
+        margin-bottom: 0.25rem;
+    }
+
+    [data-bs-theme="dark"] .stat-value {
+        color: var(--tansaf-light-blue);
+    }
+
+    .stat-label {
+        color: var(--body-color);
+        opacity: 0.7;
+        font-size: 0.9rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .results-container {
+            margin: 1rem auto;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            font-size: 2rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="results-header">
+        <h1>{{ test.name }} - Results</h1>
+        <p class="text-muted">Test completed on {{ attempt.completed_at|date:"F j, Y" }}</p>
+    </div>
+
+    <div class="overall-score">
+        <div class="score-circle">
+            {{ correct_answers|floatformat:0 }}%
+        </div>
+        <h3>Overall Score</h3>
+        <p class="text-muted">{{ correct_answers }} correct out of {{ total_questions }} questions</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ total_questions }}</div>
+            <div class="stat-label">Total Questions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ correct_answers }}</div>
+            <div class="stat-label">Correct Answers</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ attempt.time_taken|floatformat:0 }}</div>
+            <div class="stat-label">Minutes Taken</div>
+        </div>
+    </div>
+
+    <h3 class="mb-3">Module Performance</h3>
+    <div class="module-results">
+        {% for module, results in module_results.items %}
+        <div class="module-card">
+            <div class="module-header">
+                <h4 class="module-name">{{ module|title }}</h4>
+                <div class="module-score">{{ results.percentage|floatformat:0 }}%</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ results.percentage }}%"></div>
+            </div>
+            <p class="text-muted mt-2">
+                {{ results.correct }} correct out of {{ results.total }} questions
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="action-buttons">
+        <a href="{% url 'review_sat_test' test.id %}" class="btn btn-primary">
+            <i class="fas fa-search"></i>
+            Review Answers
+        </a>
+        <a href="{% url 'sat_dashboard' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const resourceTypeField = document.querySelector('select[name="resource_type"]');
+        const fileUploadContainer = document.getElementById('file-upload-container');
+        const urlContainer = document.getElementById('url-container');
+        const fileInput = document.querySelector('#{{ form.file.id_for_label }}');
+        const fileNameDisplay = document.getElementById('file-name');
+        const thumbnailInput = document.querySelector('#{{ form.thumbnail.id_for_label }}');
+        const thumbnailPreview = document.getElementById('thumbnail-preview');
+        const thumbnailIcon = document.getElementById('thumbnail-icon');
+
+        function updateFormFields() {
+            const selected = resourceTypeField.value;
+            fileUploadContainer.classList.add('hidden');
+            urlContainer.classList.add('hidden');
+            if (selected !== 'Link') {
+                fileUploadContainer.classList.remove('hidden');
+            } else if (selected === 'Link') {
+                urlContainer.classList.remove('hidden');
+            }
+        }
+
+        function validateFileExtension(fileInput, resourceType) {
+            const allowedExtensions = {
+                'Document': ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'zip'],
+                'Video': ['mp4', 'mov', 'avi'],
+                'Image': ['jpg', 'jpeg', 'png'],
+                'Audio': ['mp3', 'wav'],
+                'Other': ['*'], // Accept any file
+            };
+
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const ext = file.name.split('.').pop().toLowerCase();
+            const validExts = allowedExtensions[resourceType] || [];
+
+            if (validExts[0] !== '*' && !validExts.includes(ext)) {
+                alert(`Invalid file type for ${resourceType}. Allowed: ${validExts.join(', ')}`);
+                fileInput.value = ''; // Clear the input
+                fileNameDisplay.textContent = '';
+                fileNameDisplay.classList.add('hidden');
+            }
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const resourceType = resourceTypeField.value;
+                validateFileExtension(fileInput, resourceType);
+
+                if (this.files && this.files.length > 0) {
+                    fileNameDisplay.textContent = this.files[0].name;
+                    fileNameDisplay.classList.remove('hidden');
+                } else {
+                    fileNameDisplay.classList.add('hidden');
+                }
+            });
+        }
+
+        if (thumbnailInput) {
+            thumbnailInput.addEventListener('change', function (e) {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        thumbnailPreview.src = event.target.result;
+                        thumbnailPreview.classList.remove('hidden');
+                        thumbnailIcon.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+
+        resourceTypeField.addEventListener('change', updateFormFields);
+        updateFormFields();
+    });
+</script>
